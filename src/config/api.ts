@@ -11,7 +11,11 @@ export const api = createApi({
     baseUrl: BASE_URL,
 
     prepareHeaders: (headers, { getState }) => {
+      console.log("🔥 REQUEST ENTERED RTK QUERY");
+
       const token = (getState() as RootState).auth.token;
+
+      console.log("🔥 TOKEN:", token);
 
       if (token) {
         headers.set('Authorization', `Bearer ${token}`);

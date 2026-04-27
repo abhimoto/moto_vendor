@@ -5,14 +5,14 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AppHeader from '@components/custumcomponents/AppHeader';
 import CustomCard from '@components/cards/CustomCard';
 import CustomDropdown from '@components/dropdown/CustomDropdown';
 import commonstyles from '@utils/commonstyles';
 import { colors } from '@utils/colors';
 import spacing from '@utils/spacing';
-import { truckBodyTypes } from '@utils/constants';
+import { truckBodyTypes, vehicleWeightRanges } from '@utils/constants';
 import LocalInput from '@components/Inputs/LocalInput';
 import { VehicleForm } from './types';
 import CustomImagePicker from '@components/imagepicker/ImagePicker';
@@ -22,43 +22,102 @@ import { setVehicleAdded } from '@app/redux/slices/onboardingSlice';
 import { useAppDispatch } from '@app/hooks/hooks';
 import { wp, hp, moderateScale } from '@utils/responsive';
 import { useVehicleverifyMutation } from '@app/redux/mutation/authApi';
+import { useSelector } from 'react-redux';
+import { RootState } from '@app/redux';
+import { vehicleSegments } from '@utils/constants';
+import { setVehicleVerified } from '@app/redux/slices/AuthSlice';
+import { Alert } from 'react-native';
+import { HOME_ROUTES } from '@navigation/routes';
 
 type RouteParams = {
-  vehicleno: string;
+  item: {
+    vehicleid: string;
+    number: string;
+    status: string;
+  };
 };
-
 export default function ValidateVehicles() {
+  const vendorid = useSelector((state: RootState) => state.auth.user?.id);
+  console.log(vendorid)
   const dispatch = useAppDispatch();
   const route = useRoute();
   const navigation = useNavigation();
-
-  const { vehicleno } = route.params as RouteParams;
-
+  const { item } = route.params as RouteParams;
   const [validated, setValidated] = useState(false);
   const [vehicleverify] = useVehicleverifyMutation();
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const [values, setValues] = useState<VehicleForm>({
-    vehicleno: vehicleno,
-    vendorId: '',
+    vehicleid: item?.fullData?.vehicleId || '',
+    vendorid: vendorid || '',
     vehicleDetails: {
-      registrationNo: '',
+      registrationNo: item?.number || '',
       bodyType: '',
     },
-    vehicleTypeDetails: {
-      weight: '',
+    VehicleTypesDetails: {
+      VehicleWeight: item?.fullData?.vehicleDetails?.vehicle_weight
+        ? Number(item.fullData.vehicleDetails.vehicle_weight)
+        : 0,
       vehicleType: '',
       height: '',
       width: '',
       length: '',
     },
     vehiclePhotos: {
-      image1: '',
-      image2: '',
-      image3: '',
-      image4: '',
+      front_img: '',
+      back_img: '',
+      right_img: '',
+      left_img: '',
     },
   });
 
+  useEffect(() => {
+    if (values.VehicleTypesDetails.VehicleWeight) {
+      const type = getVehicleTypeByWeight(
+        values.VehicleTypesDetails.VehicleWeight
+      );
+
+      setValues(prev => ({
+        ...prev,
+        VehicleTypesDetails: {
+          ...prev.VehicleTypesDetails,
+          vehicleType: type,
+        },
+      }));
+    }
+  }, []);
+
+  const payload = {
+    vendorid: values.vendorid,
+    vehicleid: values.vehicleid,
+    vehicleDetails: {
+      registrationNo: values.vehicleDetails.registrationNo,
+      bodyType: values.vehicleDetails.bodyType,
+    },
+    VehicleTypesDetails: {
+      VehicleWeight: values.VehicleTypesDetails.VehicleWeight,
+      vehicleType: values.VehicleTypesDetails.vehicleType,
+      height: values.VehicleTypesDetails.height,
+      width: values.VehicleTypesDetails.width,
+      length: values.VehicleTypesDetails.length,
+    },
+    vehiclePhotos: {
+      front_img: values.vehiclePhotos.front_img,
+      back_img: values.vehiclePhotos.back_img,
+      right_img: values.vehiclePhotos.right_img,
+      left_img: values.vehiclePhotos.left_img,
+    }
+  };
+  const getVehicleTypeByWeight = (weight: any) => {
+    const w = Number(weight);
+
+    const match = vehicleWeightRanges.find(
+      item => w >= item.min && w <= item.max,
+    );
+
+    return match?.vehicleType || '';
+  };
   // vehicle details
   const handleVehicleDetailsChange =
     (key: keyof VehicleForm['vehicleDetails']) => (value: string) => {
@@ -71,19 +130,29 @@ export default function ValidateVehicles() {
       }));
     };
 
+
   // vehicle type details
   const handleVehicleTypeChange =
-    (key: keyof VehicleForm['vehicleTypeDetails']) => (value: string) => {
-      setValues(prev => ({
-        ...prev,
-        vehicleTypeDetails: {
-          ...prev.vehicleTypeDetails,
-          [key]: value,
-        },
-      }));
+    (key: keyof VehicleForm['VehicleTypesDetails']) => (value: string) => {
+      setValues(prev => {
+        const updated = {
+          ...prev,
+          VehicleTypesDetails: {
+            ...prev.VehicleTypesDetails,
+            [key]: key === 'VehicleWeight' ? Number(value) : value,
+          },
+        };
+
+        // ✅ AUTO SELECT VEHICLE TYPE IN UI
+        if (key === 'VehicleWeight') {
+          const type = getVehicleTypeByWeight(value);
+          updated.VehicleTypesDetails.vehicleType = type;
+        }
+
+        return updated;
+      });
     };
 
-  // vehicle photos
   const handleVehiclePhotoChange =
     (key: keyof VehicleForm['vehiclePhotos']) => (value: string) => {
       setValues(prev => ({
@@ -96,11 +165,49 @@ export default function ValidateVehicles() {
     };
 
   const handleSubmit = async () => {
-    const resp = await vehicleverify(values);
+    try {
+      setLoading(true);
+      setStatus('idle');
 
-    setValidated(true);
-    dispatch(setVehicleAdded(true));
-    navigation.goBack();
+      console.log('Submitting Vehicle Data:', payload);
+
+      const resp = await vehicleverify(payload);
+
+      console.log('Vehicle Verify Response:', resp);
+
+      if (resp?.data?.status === '00') {
+        setStatus('success');
+
+        dispatch(setVehicleVerified(true));
+
+        Alert.alert(
+          'Success',
+          'Vehicle verified successfully',
+          [{ text: 'OK', onPress: () => navigation.navigate(HOME_ROUTES.TEMP_DASHBOARD as never) }],
+        );
+
+      } else {
+        setStatus('error');
+
+        Alert.alert(
+          'Verification Failed',
+          resp?.data?.message || 'Unable to verify vehicle',
+        );
+
+        console.log('Vehicle Verify Error:', resp?.data?.message);
+      }
+    } catch (error) {
+      setStatus('error');
+
+      Alert.alert(
+        'Error',
+        'Something went wrong. Please try again.',
+      );
+
+      console.log('Vehicle Verify Exception:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -113,7 +220,7 @@ export default function ValidateVehicles() {
             {/* Row 1 */}
             <View style={styles.row}>
               <View style={styles.fieldBox}>
-                <Text style={styles.text}>{values.vehicleno}</Text>
+                <Text style={styles.text}>{values?.vehicleDetails.registrationNo}</Text>
               </View>
 
               <View style={styles.fieldBox}>
@@ -132,19 +239,24 @@ export default function ValidateVehicles() {
             <View style={styles.row}>
               <View style={styles.fieldBox}>
                 <LocalInput
-                  label="Weight"
-                  value={values.vehicleTypeDetails.weight}
-                  onChangeText={handleVehicleTypeChange('weight')}
+                  label="Loading Capacity (Weight)"
+                  value={String(values.VehicleTypesDetails.VehicleWeight)}
+                  onChangeText={handleVehicleTypeChange('VehicleWeight')}
                   keyboardType="number-pad"
                 />
               </View>
 
               <View style={styles.fieldBox}>
-                <LocalInput
-                  label="Segment"
-                  value={values.vehicleTypeDetails.vehicleType}
-                  onChangeText={handleVehicleTypeChange('vehicleType')}
+                <CustomDropdown
+                  data={vehicleSegments}
+                  value={values.VehicleTypesDetails.vehicleType}
+                  placeholder="Segment"
+                  onSelect={item =>
+                    handleVehicleTypeChange('vehicleType')(item.value)
+                  }
+                  disabled={!!values.VehicleTypesDetails.VehicleWeight}
                 />
+             
               </View>
             </View>
 
@@ -152,8 +264,8 @@ export default function ValidateVehicles() {
             <View style={styles.row}>
               <View style={styles.smallField}>
                 <LocalInput
-                  label="Length"
-                  value={values.vehicleTypeDetails.length}
+                  label=" Dhala Length"
+                  value={values.VehicleTypesDetails.length}
                   onChangeText={handleVehicleTypeChange('length')}
                   keyboardType="number-pad"
                 />
@@ -161,8 +273,8 @@ export default function ValidateVehicles() {
 
               <View style={styles.smallField}>
                 <LocalInput
-                  label="Width"
-                  value={values.vehicleTypeDetails.width}
+                  label=" Dhala Width"
+                  value={values.VehicleTypesDetails.width}
                   onChangeText={handleVehicleTypeChange('width')}
                   keyboardType="number-pad"
                 />
@@ -170,8 +282,8 @@ export default function ValidateVehicles() {
 
               <View style={styles.smallField}>
                 <LocalInput
-                  label="Height"
-                  value={values.vehicleTypeDetails.height}
+                  label=" Dhala Height"
+                  value={values.VehicleTypesDetails.height}
                   onChangeText={handleVehicleTypeChange('height')}
                   keyboardType="number-pad"
                 />
@@ -184,7 +296,7 @@ export default function ValidateVehicles() {
             <View style={styles.column}>
               <CustomImagePicker
                 label="Front Image"
-                onImageSelected={handleVehiclePhotoChange('image1')}
+                onImageSelected={handleVehiclePhotoChange('front_img')}
                 containerStyle={{
                   height: hp(5),
                   marginBottom: moderateScale(8),
@@ -193,7 +305,7 @@ export default function ValidateVehicles() {
 
               <CustomImagePicker
                 label="Back Image"
-                onImageSelected={handleVehiclePhotoChange('image2')}
+                onImageSelected={handleVehiclePhotoChange('back_img')}
                 containerStyle={{
                   height: hp(5),
                   marginBottom: moderateScale(8),
@@ -201,8 +313,8 @@ export default function ValidateVehicles() {
               />
 
               <CustomImagePicker
-                label="Side Image"
-                onImageSelected={handleVehiclePhotoChange('image3')}
+                label="Right Image"
+                onImageSelected={handleVehiclePhotoChange('right_img')}
                 containerStyle={{
                   height: hp(5),
                   marginBottom: moderateScale(8),
@@ -210,8 +322,9 @@ export default function ValidateVehicles() {
               />
 
               <CustomImagePicker
-                label="Top Image"
-                onImageSelected={handleVehiclePhotoChange('image4')}
+                label="Left Image"
+                onImageSelected={handleVehiclePhotoChange('left_img')}
+
                 containerStyle={{
                   height: hp(5),
                   marginBottom: moderateScale(8),
@@ -221,9 +334,20 @@ export default function ValidateVehicles() {
 
             {/* Validate Button */}
             <CustomButton
-              title="Validate"
+              title={
+                loading
+                  ? 'Validating...'
+                  : status === 'success'
+                    ? 'Verified'
+                    : 'Validate'
+              }
+              textStyle={styles.buttontext}
               onPress={handleSubmit}
-              style={styles.button}
+              style={[
+                styles.button,
+                status === 'success' && { backgroundColor: 'green' },
+              ]}
+              disabled={loading || status === 'success'}
             />
           </CustomCard>
         </View>
@@ -265,6 +389,7 @@ const styles = StyleSheet.create({
 
   fieldBox: {
     width: '48%',
+    marginVertical: moderateScale(8),
   },
 
   smallField: {
@@ -276,16 +401,21 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: spacing.sm,
   },
-
   button: {
+    width: 213,
+    height: 56,
     marginTop: hp(2),
     backgroundColor: colors.primary,
-    paddingVertical: moderateScale(14),
     borderRadius: moderateScale(12),
+    justifyContent: 'center',
     alignItems: 'center',
+    alignSelf: 'center',
   },
 
   column: {
     width: '100%',
   },
+  buttontext: {
+    fontSize: 24
+  }
 });

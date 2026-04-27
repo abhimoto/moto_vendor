@@ -18,6 +18,7 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+
     onboarding: builder.mutation<any, any>({
       query: body => ({
         url: 'VendorOnboarding',
@@ -25,6 +26,7 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+
     getPincode: builder.mutation<any, { pincode: string }>({
       query: body => ({
         url: 'pincode',
@@ -32,6 +34,7 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+
     bankdetails: builder.mutation<any, any>({
       query: body => ({
         url: 'vendor_Bank_kyc',
@@ -47,6 +50,7 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
+
     vehicleverify: builder.mutation<any, any>({
       query: body => ({
         url: 'Insert_Vehicle',
@@ -54,7 +58,50 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-  }),
+
+    Licenseverify: builder.mutation<any, any>({
+      query: body => ({
+        url: 'DrivingLicense',
+        method: 'POST',
+        body,
+      }),
+    }),
+    Driver_verification: builder.mutation<any, any>({
+      query: body => ({
+        url: 'Driver_verification',
+        method: 'POST',
+        body,
+      }),
+    }),
+    Divervehicleassign: builder.mutation<any, any>({
+      query: body => ({
+        url: 'Insert_Driver_Vehicle_Assign',
+        method: 'POST',
+        body,
+      }),
+    }),
+    deleteassignvehicle: builder.mutation<any, {DriverID: string,VendorID: string,VehicleID: string}>({
+      query: body => ({
+        url: 'delete_Driver_Vehicle_Assign',
+        method: 'POST',
+        body,
+      }),
+    }),
+    updateassignvehicle: builder.mutation<any, any>({
+      query: body => ({
+        url: 'update_Driver_Vehicle_Assign',
+        method: 'POST',
+        body,
+      }),
+    }),
+    deletevehicle:builder.mutation<any,{vehicleid:string,vendorid:string,Remark:string,}>({
+      query:body => ({
+        url:'delete_vehicle',
+        method:'POST',
+        body,
+      })
+    })
+  }), 
 });
 
 export const {
@@ -65,4 +112,10 @@ export const {
   useBankdetailsMutation,
   useGstverifyMutation,
   useVehicleverifyMutation,
+  useLicenseverifyMutation,
+  useDriver_verificationMutation,
+  useDivervehicleassignMutation,
+  useDeleteassignvehicleMutation,
+  useUpdateassignvehicleMutation,
+  useDeletevehicleMutation
 } = authApi;

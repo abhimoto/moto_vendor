@@ -15,6 +15,7 @@ import { useMapboxSearch } from './../../hooks/useMapboxSearch';
 import { useRoute } from './../../hooks/useRoute';
 import { Driver } from '@components/maps/types';
 import { colors } from '@utils/colors';
+import MapView, { Marker } from 'react-native-maps';
 
 const dashboardCards = [
   {
@@ -76,6 +77,7 @@ export default function Dashboard() {
     title: '',
     actions: [] as { label: string; value: string }[],
   });
+  // console.log(drivers)
 
   return (
     <View style={styles.container}>
@@ -84,12 +86,12 @@ export default function Dashboard() {
         title="Tracking"
         notificationCount={3}
         onMenuPress={() => navigation.openDrawer()}
-        onNotificationPress={() => {}}
+        onNotificationPress={() => { }}
       />
 
       {/* Map (FULL SCREEN) */}
       <View style={styles.mapContainer}>
-        <AdvancedMap
+        {/* <AdvancedMap
           drivers={drivers}
           selectedDriver={selectedDriver}
           onMarkerPress={setSelectedDriver}
@@ -98,7 +100,27 @@ export default function Dashboard() {
           eta={eta}
           distance={distance}
           showSearch={false}
-        />
+        /> */}
+        <MapView
+          style={StyleSheet.absoluteFillObject}
+          showsUserLocation
+          showsMyLocationButton
+          initialRegion={{
+            latitude: 19.1458,
+            longitude: 72.9306,
+            latitudeDelta: 0.02,
+            longitudeDelta: 0.02,
+          }}
+        >
+          <Marker
+            coordinate={{
+              latitude: 19.1458,
+              longitude: 72.9306,
+            }}
+            title="Bhandup"
+            description="Bhandup West, Mumbai"
+          />
+        </MapView>
       </View>
 
       {/* Bottom Overlay Cards */}

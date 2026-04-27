@@ -64,13 +64,13 @@ export default function VendorForm({ onNext }: Props) {
       <CustomInput
         name="companyName"
         label="Vendor Name"
-        // placeholder="Enter Company Name"
+      // placeholder="Enter Company Name"
       />
 
       <CustomInput
         name="ownerName"
         label="Authorizes Person Name"
-        // placeholder="Enter Owner Name"
+      // placeholder="Enter Owner Name"
       />
 
       <CustomInput
@@ -83,13 +83,13 @@ export default function VendorForm({ onNext }: Props) {
       <CustomInput
         name="building"
         label="Building / Apartment / Plot No"
-        // placeholder="Enter Building / Apartment / Plot No"
+      // placeholder="Enter Building / Apartment / Plot No"
       />
 
       <CustomInput
         name="area"
         label="Area / Street / Sector / Village"
-        // placeholder="Enter Area / Street / Sector / Village"
+      // placeholder="Enter Area / Street / Sector / Village"
       />
 
       {/* Row 1 */}
@@ -145,7 +145,7 @@ export default function VendorForm({ onNext }: Props) {
       </View>
 
       {/* Next Button */}
-      <CustomButton onPress={onNext} title="Next" style={styles.button} />
+      <CustomButton onPress={onNext} title="Next" style={styles.button}  textStyle={styles.NextText} />
 
       <AppSnackbar
         visible={snackbar.visible}
@@ -163,14 +163,19 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   button: {
-    backgroundColor: colors.primary,
-    height: 55,
-    borderRadius: 12,
-    alignItems: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    width: 231,
+    height: 56,
+    borderRadius: 12,
     marginTop: 10,
+    alignSelf: 'center',
   },
   pincode: {
     marginTop: 9,
   },
+  NextText:{
+    fontSize:24
+  }
 });

@@ -13,7 +13,7 @@ import { AuthStackParamList } from '@navigation/types';
 type NavigationProp = NativeStackNavigationProp<AuthStackParamList>;
 export default function Splashscreen() {
   const navigation = useNavigation<NavigationProp>();
-  const [selected, setSelected] = useState<string>('');
+  const [selected, setSelected] = useState<string>('en');
 
   const handleNext = () => {
     navigation.navigate(AUTH_ROUTES.LOGIN);
@@ -49,7 +49,7 @@ export default function Splashscreen() {
       {/* Next Button */}
       <View style={styles.buttonContainer}>
         <CustomButton
-          title="Next →"
+          title="Next"
           onPress={handleNext}
           textStyle={styles.nextText}
           style={styles.nextBtn}
@@ -81,28 +81,27 @@ const styles = StyleSheet.create({
 
   title: {
     textAlign: 'left',
-    fontSize: 18,
+    fontSize: 24,
     color: colors.primary,
     fontWeight: '600',
     marginBottom: 20,
   },
-
   buttonContainer: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 30,
-  },
-
-  nextBtn: {
-    backgroundColor: colors.primary,
-    paddingVertical: 14,
-    borderRadius: 10,
     alignItems: 'center',
   },
-
+  nextBtn: {
+    backgroundColor: colors.primary,
+    width: 213,
+    height: 56,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   nextText: {
     color: '#fff',
     fontWeight: '600',
-    fontSize: 16,
+    fontSize: 24,
   },
 });

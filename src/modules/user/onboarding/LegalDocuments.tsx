@@ -15,7 +15,9 @@ import CustomInput from '@components/Inputs/CustomInput';
 import commonstyles from '@utils/commonstyles';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useGstverifyMutation } from '@app/redux/mutation/authApi';
+import { useGetpancardMutation } from '@app/redux/query/queryApi';
 import { Checkbox } from 'react-native-paper';
+import { GST_REGEX, PAN_REGEX } from '@utils/constants';
 
 type Props = {
   onPrev: () => void;
@@ -29,15 +31,24 @@ export default function LegalDocuments({ onPrev }: Props) {
   const [gstStatus, setGstStatus] = useState<
     'idle' | 'loading' | 'success' | 'error'
   >('idle');
+  const [panStatus, setPanStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const [gstError, setGstError] = useState('');
+  const [panError, setPanError] = useState('');
   const [gstverify] = useGstverifyMutation();
   const [loading, setLoading] = useState(false);
   const [checked, setChecked] = useState(false);
   const debounceRef = useRef<any>(null);
   const [gstname, setGstname] = useState('');
+  const [panName, setPanName] = useState('');
+  const [getPancard] = useGetpancardMutation();
+  const currentStatus = checked ? panStatus : gstStatus;
+  const currentError = checked ? panError : gstError;
+  const currentName = checked ? panName : gstname;
 
-  const ischecked = checked ? values.legaldocuments.gstnumber : false;
+  const isVerified = checked
+    ? panStatus === 'success'
+    : gstStatus === 'success';
   // ✅ Extract PAN from GST
   const extractPanFromGst = (gst: string) => {
     if (gst.length === 15) {
@@ -45,6 +56,11 @@ export default function LegalDocuments({ onPrev }: Props) {
     }
     return '';
   };
+
+
+  const isLocked = checked
+    ? panStatus === 'success'
+    : gstStatus === 'success';
 
   // ✅ Auto-fill PAN
   useEffect(() => {
@@ -56,24 +72,24 @@ export default function LegalDocuments({ onPrev }: Props) {
     }
   }, [values.legaldocuments.gstnumber]);
 
-  useEffect(() => {
-    const gst = values.legaldocuments.gstnumber;
-    setGstname('');
+  // useEffect(() => {
+  //   const gst = values.legaldocuments.gstnumber;
+  //   setGstname('');
 
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
-    }
+  //   if (debounceRef.current) {
+  //     clearTimeout(debounceRef.current);
+  //   }
 
-    if (gst?.length === 15) {
-      debounceRef.current = setTimeout(() => {
-        handleValidate(gst);
-      }, 600); // 👈 debounce delay
-    }
-  }, [values.legaldocuments.gstnumber]);
-  useEffect(() => {
-    setGstStatus('idle');
-    setGstError('');
-  }, [values.legaldocuments.gstnumber]);
+  //   if (gst?.length === 15) {
+  //     debounceRef.current = setTimeout(() => {
+  //       handleValidate(gst);
+  //     }, 600); // 👈 debounce delay
+  //   }
+  // }, [values.legaldocuments.gstnumber]);
+  // useEffect(() => {
+  //   setGstStatus('idle');
+  //   setGstError('');
+  // }, [values.legaldocuments.gstnumber]);
 
   // ✅ GST Verify API
   const handleValidate = async (gstValue?: string) => {
@@ -93,16 +109,36 @@ export default function LegalDocuments({ onPrev }: Props) {
         gstin_number: gst,
       }).unwrap();
 
+      // if (resp.status === '00') {
+      //   setGstStatus('success');
+
+      //   setFieldValue('legaldocuments.companyName', resp.data?.tradeNam || '');
+      //   setGstname(resp.data?.tradeNam || '');
+      //   setFieldValue(
+      //     'legaldocuments.address',
+      //     resp.data?.pradr?.addr?.bnm || '',
+      //   );
+      // } 
       if (resp.status === '00') {
         setGstStatus('success');
 
-        setFieldValue('legaldocuments.companyName', resp.data?.tradeNam || '');
-        setGstname(resp.data?.tradeNam || '');
+        const name =
+          resp.data?.tradeNam ||
+          resp.data?.lgnm ||
+          'GST Verified';
+
+        setGstname(name);
+
+        setFieldValue('legaldocuments.companyName', name);
+
         setFieldValue(
           'legaldocuments.address',
-          resp.data?.pradr?.addr?.bnm || '',
+          resp.data?.pradr?.addr?.bnm ||
+          resp.data?.pradr?.addr?.st ||
+          '',
         );
-      } else {
+      }
+      else {
         setGstStatus('error');
         setGstError('GST verification failed');
       }
@@ -114,6 +150,41 @@ export default function LegalDocuments({ onPrev }: Props) {
     }
   };
 
+  const handlePanValidate = async () => {
+    try {
+      const pan = values.legaldocuments.pannumber?.toUpperCase();
+
+      if (!pan || pan.length !== 10) {
+        setPanStatus('error');
+        setPanError('Invalid PAN format');
+        return;
+      }
+
+      setLoading(true);
+      setPanStatus('loading');
+
+      const resp = await getPancard({ pan_number: pan }).unwrap();
+
+      if (resp.status === '00') {
+        setPanStatus('success');
+        const name =
+          resp.data?.name_information?.pan_name_cleaned ||
+          resp.data?.full_name ||
+          'PAN Verified';
+
+        setPanName(name);
+        setFieldValue('legaldocuments.companyName', name);
+      } else {
+        setPanStatus('error');
+        setPanError('PAN verification failed');
+      }
+    } catch {
+      setPanStatus('error');
+      setPanError('Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
     if (!values.legaldocuments.vehicles.length) {
       setFieldValue('legaldocuments.vehicles', [
@@ -121,7 +192,40 @@ export default function LegalDocuments({ onPrev }: Props) {
       ]);
     }
   }, []);
+  useEffect(() => {
+    if (checked) {
+      setGstStatus('idle');
+      setGstname('');
+      setGstError('');
+    }
+  }, [values.legaldocuments.pannumber]);
 
+
+  useEffect(() => {
+    if (checked) {
+      // PAN mode
+      setGstStatus('idle');
+      setGstError('');
+      setGstname('');
+    } else {
+      // GST mode
+      setPanStatus('idle');
+      setPanError('');
+      setPanName('');
+    }
+  }, [checked]);
+  useEffect(() => {
+    if (gstStatus === 'success' && values.legaldocuments.gstnumber) {
+      setGstStatus('idle');
+      setGstError('');
+    }
+  }, [values.legaldocuments.gstnumber]);
+  useEffect(() => {
+    if (panStatus === 'success' && values.legaldocuments.pannumber) {
+      setPanStatus('idle');
+      setPanError('');
+    }
+  }, [values.legaldocuments.pannumber]);
   const addNewVehicle = () => {
     const newVehicle = {
       registrationNumber: '',
@@ -143,102 +247,255 @@ export default function LegalDocuments({ onPrev }: Props) {
 
   return (
     <View style={commonstyles.flex1}>
-      <Text style={styles.header}>Legal Documents</Text>
+      <Text style={styles.header}>Kyc Validation</Text>
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <CustomCard>
-          {/* GST */}
-          <CustomInput
-            label="GST Number"
-            name="legaldocuments.gstnumber"
-            autoCapitalize="characters"
-            status={gstStatus}
-            customError={gstError}
-            editable={!checked}
-          />
-          <View style={commonstyles.row}>
-            <Checkbox
-              status={checked ? 'checked' : 'unchecked'}
-              onPress={() => {
-                const newValue = !checked;
-                setChecked(newValue);
 
-                if (newValue) {
-                  setFieldValue('legaldocuments.gstnumber', '');
-                  setGstStatus('idle');
-                  setGstError('');
+          <View style={styles.fieldRow}>
+            <View style={styles.labelBox}>
+              <Text style={styles.labelText}>GST Number</Text>
+            </View>
+
+            <View style={styles.inputBox}>
+              <CustomInput
+                label=""
+                name="legaldocuments.gstnumber"
+                autoCapitalize="characters"
+                maxLength={15}
+                editable={!checked}
+                status={gstStatus}
+                customError={gstError}
+                style={
+                  gstStatus === 'success'
+                    ? colors.verify
+                    : undefined
                 }
-              }}
-            />
-            <Text style={styles.GST}>No Gst Number</Text>
+                onChangeText={(text: string) => {
+                  const formatted = text
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, '')
+                    .slice(0, 15);
+
+                  setFieldValue(
+                    'legaldocuments.gstnumber',
+                    formatted,
+                  );
+
+                  setGstError('');
+                  setGstname('');
+
+                  if (!formatted) {
+                    setGstStatus('idle');
+                    return;
+                  }
+
+                  if (formatted.length < 15) {
+                    setGstStatus('error');
+                    setGstError('GST must be 15 characters');
+                    return;
+                  }
+
+                  // ✅ PATTERN VALIDATION
+                  if (!GST_REGEX.test(formatted)) {
+                    setGstStatus('error');
+                    setGstError('Invalid GST format');
+                    return;
+                  }
+
+                  // ✅ SUCCESS
+                  setGstStatus('success');
+                }}
+              />
+            </View>
           </View>
 
+          {!values.legaldocuments.gstnumber && (
+            <View style={styles.checkboxRow}>
+              <Checkbox
+                status={checked ? 'checked' : 'unchecked'}
+                onPress={() => {
+                  const newValue = !checked;
+                  setChecked(newValue);
+
+                  if (newValue) {
+                    setFieldValue('legaldocuments.gstnumber', '');
+                    setFieldValue('legaldocuments.pannumber', '');
+
+                    setGstStatus('idle');
+                    setGstError('');
+                    setGstname('');
+
+                    setPanStatus('idle');
+                    setPanError('');
+                    setPanName('');
+                  }
+                }}
+              />
+
+              <Text style={styles.GST}>No GST Number</Text>
+            </View>
+          )}
+
           {/* PAN */}
-          <CustomInput
-            label="PAN Number"
-            name="legaldocuments.pannumber"
-            // editable={false} // 👈 auto-filled
-          />
-          {/* Validate Button */}
-          <CustomButton
-            onPress={() => handleValidate()}
-            style={styles.validatebtn}
-            title={loading ? 'Validating...' : 'Validate'}
-          />
+          <View style={styles.fieldRow}>
+            <View style={styles.labelBox}>
+              <Text style={styles.labelText}>PAN Number</Text>
+            </View>
+
+            <View style={styles.inputBox}>
+              <CustomInput
+                label=""
+                name="legaldocuments.pannumber"
+                autoCapitalize="characters"
+                maxLength={10}
+                editable={(!values.legaldocuments.gstnumber || checked) && !isLocked}
+                status={panStatus}
+                customError={panError}
+                style={
+                  panStatus === 'success'
+                    ? colors.verify
+                    : undefined
+                }
+                onChangeText={(text: string) => {
+                  const formatted = text
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, '')
+                    .slice(0, 10);
+
+                  setFieldValue(
+                    'legaldocuments.pannumber',
+                    formatted,
+                  );
+
+                  setPanError('');
+                  setPanName('');
+                  if (!formatted) {
+                    setPanStatus('idle');
+                    return;
+                  }
+
+                  if (formatted.length < 10) {
+                    setPanStatus('error');
+                    setPanError('PAN must be 10 characters');
+                    return;
+                  }
+
+                  // ✅ PATTERN
+                  if (!PAN_REGEX.test(formatted)) {
+                    setPanStatus('error');
+                    setPanError('Invalid PAN format');
+                    return;
+                  }
+
+                  // ✅ SUCCESS
+                  setPanStatus('success');
+                }}
+              />
+            </View>
+          </View>
           <View
             style={{
               alignItems: 'center',
+              justifyContent: 'center',
               marginBottom: 10,
+              borderColor:
+                currentStatus === 'error'
+                  ? 'red'
+                  : currentStatus === 'success'
+                    ? 'green'
+                    : 'transparent',
               borderWidth: 1,
-              borderColor: gstStatus === 'error' ? 'red' : 'green',
-              padding: 5,
+              backgroundColor: '#E9EAED',
+              height: 56,
+              width: 396,
+              borderRadius: 12,
+              overflow: 'hidden', // ✅ IMPORTANT
             }}
           >
-            <Text style={{ color: gstStatus === 'error' ? 'red' : 'green' }}>
-              {gstStatus === 'error'
-                ? gstError || 'GST verification failed'
-                : gstname}
+            <Text
+              style={[
+                styles.CompanyName,
+                {
+                  color: currentStatus === 'error'
+                    ? 'red'
+                    : '#2A2A2A',
+                },
+              ]}
+            >
+              {currentName}
             </Text>
           </View>
+
+          {/* Validate Button */}
+          {/* <CustomButton
+            onPress={() => handleValidate()}
+            style={styles.validatebtn}
+            title={loading ? 'Validating...' : 'Validate'}
+          /> */}
+          <CustomButton
+            onPress={() => (checked ? handlePanValidate() : handleValidate())}
+            style={styles.validatebtn}
+            title={
+              isVerified
+                ? 'Verified'
+                : loading
+                  ? 'Validating...'
+                  : 'Validate'
+            }
+            disabled={isVerified}
+          />
+
+          <View style={styles.divider} />
+          <Text style={styles.sectionTitle}>Add Vehicles</Text>
           {/* Vehicles */}
+          {/* Show label only once */}
+          <View style={[commonstyles.row, styles.labelRow]}>
+            <Text style={[commonstyles.flex1, styles.tableLabel]}>
+              Registration Number
+            </Text>
+            <Text style={[commonstyles.flex1, styles.tableLabel]}>
+              Loading Capacity
+            </Text>
+            <View style={{ width: 50 }} />
+          </View>
+
           {values.legaldocuments.vehicles.map((_, index) => {
             const isLast = index === values.legaldocuments.vehicles.length - 1;
 
             return (
-              <View key={index} style={styles.vehicleCard}>
-                <Text style={styles.cardTitle}>Vehicle #{index + 1}</Text>
+              <View key={index} style={styles.rowContainer}>
 
-                <View style={[commonstyles.row, commonstyles.gap10]}>
-                  <View style={commonstyles.flex1}>
-                    <CustomInput
-                      label="Registration Number"
-                      name={`legaldocuments.vehicles[${index}].registrationNumber`}
-                    />
-                  </View>
-
-                  <View style={[commonstyles.flex1, styles.inputContainer]}>
-                    <TouchableOpacity
-                      style={styles.cancelIcon}
-                      onPress={() => removeVehicle(index)}
-                    >
-                      <MaterialIcons name="cancel" size={20} color="#f11c1c" />
-                    </TouchableOpacity>
-
-                    <CustomInput
-                      label="Loading Capacity (tons)"
-                      name={`legaldocuments.vehicles[${index}].capacity`}
-                      keyboardType="numeric"
-                    />
-                  </View>
-
-                  {isLast && (
-                    <CustomButton
-                      title="+"
-                      onPress={addNewVehicle}
-                      style={styles.addBtn}
-                    />
-                  )}
+                <View style={commonstyles.flex1}>
+                  <CustomInput
+                    name={`legaldocuments.vehicles[${index}].registrationNumber`}
+                    placeholder="eg MH02JM2623"
+                    style={styles.input}
+                  />
                 </View>
+
+                <View style={commonstyles.flex1}>
+                  <CustomInput
+                    name={`legaldocuments.vehicles[${index}].capacity`}
+                    placeholder="20,000.000 KG"
+                    keyboardType="numeric"
+                    style={styles.input}
+                  />
+                </View>
+
+                {/* Add / Remove Button */}
+                {isLast ? (
+                  <TouchableOpacity style={styles.addBtn} onPress={addNewVehicle}>
+                    <Text style={styles.plus}>+</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.removeBtn}
+                    onPress={() => removeVehicle(index)}
+                  >
+                    <MaterialIcons name="remove" size={20} color="#fff" />
+                  </TouchableOpacity>
+                )}
               </View>
             );
           })}
@@ -247,12 +504,18 @@ export default function LegalDocuments({ onPrev }: Props) {
 
       {/* Bottom Buttons */}
       <View style={styles.buttonRow}>
-        <CustomButton title="Back" onPress={onPrev} style={styles.backBtn} />
+        <CustomButton
+          title="Back"
+          onPress={onPrev}
+          style={styles.backBtn}
+          textStyle={styles.backBtnText}
+        />
         <CustomButton
           title="Submit"
           onPress={handleSubmit}
           style={styles.submitBtn}
-          disabled={gstStatus !== 'success'}
+          textStyle={styles.submitbuttontext}
+        // disabled={gstStatus || panStatus !== 'success'}
         />
       </View>
     </View>
@@ -273,16 +536,34 @@ const styles = StyleSheet.create({
   backBtn: {
     flex: 1,
     marginRight: 10,
-    backgroundColor: '#ccc',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+
+  backBtnText: {
+    color: colors.primary,
+    fontWeight: '600',
+    fontSize: 24
   },
   submitBtn: {
     flex: 1,
     marginLeft: 10,
     backgroundColor: colors.primary,
+
+  },
+  submitbuttontext: {
+    fontSize: 26
   },
   validatebtn: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center', // ✅ center button horizontally
+    height: 54,
+    width: 268,
     backgroundColor: colors.primary,
     marginVertical: 16,
+    borderRadius: 10,
   },
   vehicleCard: {
     marginTop: 16,
@@ -296,17 +577,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
     marginBottom: 8,
   },
-  addBtn: {
-    height: 45,
-    width: 45,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-  },
-  removeBtn: {
-    marginTop: 8,
-    backgroundColor: 'red',
-  },
+
   inputContainer: {
     position: 'relative', // IMPORTANT
   },
@@ -327,4 +598,94 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
   },
+  fieldRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+
+  labelBox: {
+    flex: 3, // 30%
+    justifyContent: 'center',
+  },
+
+  inputBox: {
+    flex: 7,
+  },  
+
+  labelText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text,
+    marginBottom:12
+  },
+
+  checkboxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginVertical: 10,
+    color: colors.primary,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: '#ddd',
+    marginVertical: 10,
+  },
+
+  labelRow: {
+    marginBottom: 8,
+  },
+
+  tableLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#000000',
+  },
+
+  rowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+    gap: 10,
+  },
+
+  input: {
+    height: 40,
+  },
+
+  addBtn: {
+    height: 40,
+    width: 40,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+  },
+
+  removeBtn: {
+    height: 40,
+    width: 40,
+    backgroundColor: 'red',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
+  },
+
+  plus: {
+    fontSize: 20,
+    color: colors.primary,
+    fontWeight: 'bold',
+  },
+  CompanyName: {
+    fontSize: 16,
+    fontWeight: '500',
+    textAlign: 'center',
+  }
 });

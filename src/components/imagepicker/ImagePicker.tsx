@@ -62,8 +62,11 @@ export default function CustomImagePicker({
     const result: ImagePickerResponse = await launchCamera({
       mediaType: 'photo',
       includeBase64: true,
-      quality: 0.7,
+      quality: 0.1,
+      maxHeight: 150,
+      maxWidth: 150,
       saveToPhotos: true,
+      presentationStyle: 'fullScreen' as const,
     });
 
     handleResult(result);
@@ -74,7 +77,10 @@ export default function CustomImagePicker({
     const result: ImagePickerResponse = await launchImageLibrary({
       mediaType: 'photo',
       includeBase64: true,
-      quality: 0.7,
+      quality: 0.1,
+      maxHeight: 150,
+      maxWidth: 150,
+      presentationStyle: 'fullScreen' as const,
     });
 
     handleResult(result);

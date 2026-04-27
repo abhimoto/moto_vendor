@@ -6,6 +6,9 @@ const initialState: AuthState = {
   refreshToken: null,
   user: null,
   isAuthenticated: false,
+  kyc_verified: false,
+  vehicle_verified: false,
+  vendor_onboarded: false,
 };
 
 const authSlice = createSlice({
@@ -18,13 +21,30 @@ const authSlice = createSlice({
         token: string;
         refreshToken?: string | null;
         user: User;
+        kyc_verified?: boolean;
+        vehicle_verified?: boolean;
+        vendor_onboarded?: boolean;
       }>,
     ) => {
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken || null;
       state.user = action.payload.user;
       state.isAuthenticated = true;
+      state.vendor_onboarded = action.payload.vendor_onboarded || false;
+      state.kyc_verified = action.payload.kyc_verified || false;
+      state.vehicle_verified = action.payload.vehicle_verified || false;
     },
+    setVendorOnboarded: (state, action: PayloadAction<boolean>) => {
+  state.vendor_onboarded = action.payload;
+},
+
+setVehicleVerified: (state, action: PayloadAction<boolean>) => {
+  state.vehicle_verified = action.payload;
+},
+
+setKycVerified: (state, action: PayloadAction<boolean>) => {
+  state.kyc_verified = action.payload;
+},
 
     updateUser: (state, action: PayloadAction<Partial<User>>) => {
       if (state.user) {
@@ -47,5 +67,13 @@ const authSlice = createSlice({
   },
 });
 
-export const { setAuthData, updateUser, logout, setMobile } = authSlice.actions;
+export const {
+  setAuthData,
+  updateUser,
+  logout,
+  setMobile,
+  setVendorOnboarded,
+  setVehicleVerified,
+  setKycVerified,
+} = authSlice.actions;
 export default authSlice.reducer;

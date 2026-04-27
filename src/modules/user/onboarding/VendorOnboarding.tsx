@@ -16,11 +16,13 @@ import VendorForm from './Registeration';
 import LegalDocuments from './LegalDocuments';
 import { colors } from '@utils/colors';
 import { useDispatch, useSelector } from 'react-redux';
-import { setAuthData } from '@app/redux/slices/AuthSlice';
+import { setAuthData, setVendorOnboarded } from '@app/redux/slices/AuthSlice';
 import { wp, hp, moderateScale } from '@utils/responsive';
 import { useOnboardingMutation } from '@app/redux/mutation/authApi';
 import AppSnackbar from '@components/custumcomponents/AppSnackbar';
 import { RootState } from '@app/redux';
+import { useNavigation } from '@react-navigation/native';
+import { HOME_ROUTES } from '@navigation/routes';
 
 const mapVendorPayload = (values: VendorFormValues) => {
   return {
@@ -68,6 +70,7 @@ const mapVendorPayload = (values: VendorFormValues) => {
   };
 };
 export default function VendorOnboarding() {
+  const navigation = useNavigation<any>();
   const mobile = useSelector((state: RootState) => state.auth.user?.mobile);
   const initialValues: VendorFormValues = {
     companyName: '',
@@ -112,6 +115,7 @@ export default function VendorOnboarding() {
   };
 
   const handleFinalSubmit = async (values: VendorFormValues) => {
+    // navigation.navigate(HOME_ROUTES.VALIDATE_VEHICLES);
     try {
       const payload = mapVendorPayload(values);
       console.log('Payload:', payload);
@@ -124,6 +128,8 @@ export default function VendorOnboarding() {
           res?.message || 'Vendor registered successfully',
           'success',
         );
+         dispatch(setVendorOnboarded(true));
+          // navigation.replace(HOME_ROUTES.TEMP_DASHBOARD);
         dispatch(
           setAuthData({
             token: '',
@@ -134,6 +140,9 @@ export default function VendorOnboarding() {
               email: '',
               mobile: res?.userDetails?.mobileNo,
             },
+            vendor_onboarded: true, // Set to true after successful onboarding
+            kyc_verified: false,     // Set based on API response
+            vehicle_verified: false,
           }),
         );
       } else {
@@ -144,12 +153,13 @@ export default function VendorOnboarding() {
 
       showSnackbar(
         error?.data?.message?.message ||
-          error?.data?.message ||
-          'Registration failed',
+        error?.data?.message ||
+        'Registration failed',
         'error',
       );
     }
   };
+
   const handleNext = () => setStep(prev => Math.min(prev + 1, 4));
   const handlePrev = () => setStep(prev => Math.max(prev - 1, 1));
 

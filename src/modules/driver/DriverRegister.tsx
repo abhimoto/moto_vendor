@@ -24,7 +24,7 @@ export default function DriverRegister({ values, setFieldValue }: Props) {
   return (
     <View style={styles.container}>
       {/* License Number */}
-      <CustomInput name="licenseNumber" label="License Number" />
+      <CustomInput name="licenseNumber" label="License Number" editable={false} />
       {/* <CustomInput
         name="dateofbirth"
         label="Date Of Birth (DD / MM / YYYY)"
@@ -47,6 +47,7 @@ export default function DriverRegister({ values, setFieldValue }: Props) {
             <Image
               source={renderImage(licenseImages.front)}
               style={styles.image}
+            
             />
           ) : (
             <CustomImagePicker
@@ -84,16 +85,18 @@ export default function DriverRegister({ values, setFieldValue }: Props) {
         name="mobileno"
         label="Phone Number"
         keyboardType="phone-pad"
+        editable={false}
       />
 
-      <CustomInput name="fullname" label="Full Name As Per DL" />
+      <CustomInput name="fullname" label="Full Name As Per DL"  editable={false}/>
 
-      <CustomInput name="nickname" label="Nick Name" />
+      <CustomInput name="nickname" label="Nick Name" editable={false} />
 
       <CustomInput
         name="email"
         label="Type Email Id"
         keyboardType="email-address"
+        editable={false}
       />
     </View>
   );

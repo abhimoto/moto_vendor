@@ -1,169 +1,367 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React, { useState } from 'react';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
+
+import React, { useMemo, useState } from 'react';
+
 import commonstyles from '@utils/commonstyles';
 import AppHeader from '@components/custumcomponents/AppHeader';
 import SearchInput from '@components/custumcomponents/SearchInput';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import CustomFlatList from '@components/custumcomponents/CustomFlatList';
-import { colors } from '@utils/colors';
+
 import { HOME_ROUTES } from '@navigation/routes';
-import { wp, hp, moderateScale } from '@utils/responsive';
-const drivers = [
+
+import {
+  wp,
+  hp,
+  normalizeFont,
+} from '@utils/responsive';
+
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+
+import { useGetunAssignedDriversQuery } from '@app/redux/query/queryApi';
+import { useSelector } from 'react-redux';
+import { RootState } from '@app/redux';
+
+/* ---------------- DUMMY DATA ---------------- */
+
+const dummyDrivers = [
   {
-    id: '1',
-    name: 'Yuvraj Singh',
-    phone: '8262226338',
-    license: 'UP5520120009289',
-    expiry: '07-02-2032',
-    status: 'inactive',
+    driver_id: 'DRV001',
+    full_name: 'Yuvraj Singh',
+    contact_no: '8262226338',
+    license_no: 'UP5520120009289',
+    Status: 'Inactive',
   },
   {
-    id: '2',
-    name: 'Rahul Sharma',
-    phone: '9876543210',
-    license: 'MH1222333444',
-    expiry: '10-05-2030',
-    status: 'active',
+    driver_id: 'DRV002',
+    full_name: 'Rahul Sharma',
+    contact_no: '9876543210',
+    license_no: 'MH1222333444',
+    Status: 'Inactive',
+  },
+  {
+    driver_id: 'DRV003',
+    full_name: 'Virat Sharma',
+    contact_no: '9988776655',
+    license_no: 'DL7788990000',
+    Status: 'Inactive',
   },
 ];
 
-const renderItem = ({ item }: any) => {
-  const isActive = item.status === 'active';
+export default function DriverDiscontinueList({
+  navigation,
+}: any) {
+  const [search, setSearch] = useState('');
 
-  return (
-    <View style={styles.card}>
-      {/* Top Row */}
-      <View style={styles.topRow}>
-        <View style={styles.leftSection}>
-          <MaterialIcons name="person-outline" size={20} />
-          <View>
-            <Text style={styles.name}>{item.name}</Text>
-            <Text style={styles.phone}>{item.phone}</Text>
+  const vendorid = useSelector(
+    (state: RootState) => state.auth.user?.id,
+  );
+
+  /* ---------------- API ---------------- */
+
+  const {
+    data: unassignedDrivers,
+    isLoading,
+    error,
+  } = useGetunAssignedDriversQuery(
+    { vendorid },
+    {
+      skip: !vendorid,
+    },
+  );
+
+
+
+  /* ---------------- MERGE API + DUMMY DATA ---------------- */
+
+  const allDrivers = useMemo(() => {
+    const apiDrivers =
+      unassignedDrivers?.data || [];
+
+    // If API has data → show API data
+    // Else → show dummy data
+
+    return apiDrivers.length > 0
+      ? apiDrivers
+      : dummyDrivers;
+  }, [unassignedDrivers]);
+
+  /* ---------------- FILTER DATA ---------------- */
+
+  const filteredData = useMemo(() => {
+    if (!search.trim()) {
+      return allDrivers;
+    }
+
+    return allDrivers.filter((item: any) => {
+      const searchText =
+        search.toLowerCase();
+
+      return (
+        item?.full_name
+          ?.toLowerCase()
+          ?.includes(searchText) ||
+        item?.contact_no?.includes(
+          searchText,
+        ) ||
+        item?.driver_id
+          ?.toLowerCase()
+          ?.includes(searchText) ||
+        item?.license_no
+          ?.toLowerCase()
+          ?.includes(searchText)
+      );
+    });
+  }, [allDrivers, search]);
+
+  /* ---------------- RENDER ITEM ---------------- */
+
+  const renderItem = ({ item }: any) => {
+    return (
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={() => {
+          navigation.navigate(
+            HOME_ROUTES.DISCONTINUEDRIVER,
+            { item },
+          );
+        }}
+      >
+        <View style={styles.card}>
+          {/* ---------------- TOP ROW ---------------- */}
+
+          <View style={styles.topRow}>
+            {/* LEFT SIDE */}
+
+            <View style={styles.leftSection}>
+              <View style={styles.row}>
+                <MaterialIcons
+                  name="person-outline"
+                  size={18}
+                  color="#000"
+                />
+
+                <Text style={styles.name}>
+                  {item?.full_name}
+                </Text>
+              </View>
+
+              <Text style={styles.phone}>
+                {item?.contact_no}
+              </Text>
+            </View>
+
+            {/* RIGHT SIDE */}
+
+            <View style={styles.rightSection}>
+              <View style={styles.row}>
+                <Ionicons
+                  name="card-outline"
+                  size={18}
+                  color="#000"
+                />
+
+                <Text style={styles.license}>
+                  {item?.driver_id}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* DIVIDER */}
+
+          <View style={styles.divider} />
+
+          {/* ---------------- BOTTOM ROW ---------------- */}
+
+          <View style={styles.bottomRow}>
+            <Text style={styles.expiry}>
+              License :{' '}
+              {item?.license_no || 'N/A'}
+            </Text>
+
+            {/* STATUS */}
+
+            <View style={styles.statusWrapper}>
+              <View style={styles.checkCircle}>
+                <Text style={styles.checkText}>
+                  ✓
+                </Text>
+              </View>
+
+              <View style={styles.statusButton}>
+                <Text style={styles.statusText}>
+                  {item?.Status ||
+                    'Inactive'}
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
+      </TouchableOpacity>
+    );
+  };
 
-        <View style={styles.rightSection}>
-          <MaterialIcons name="badge" size={20} />
-          <Text style={styles.license}>{item.license}</Text>
+  /* ---------------- LOADING ---------------- */
+
+  if (isLoading) {
+    return (
+      <View style={commonstyles.container}>
+        <AppHeader title="Driver Discontinue List" />
+
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" />
         </View>
       </View>
+    );
+  }
 
-      {/* Divider */}
-      <View style={styles.divider} />
+  /* ---------------- ERROR ---------------- */
 
-      {/* Bottom Row */}
-      <View style={styles.bottomRow}>
-        <Text style={styles.expiry}>Expires : {item.expiry}</Text>
+  if (error) {
+    return (
+      <View style={commonstyles.container}>
+        <AppHeader title="Driver Discontinue List" />
 
-        <View
-          style={[
-            styles.statusContainer,
-            { backgroundColor: isActive ? '#E8F5E9' : '#F1F8E9' },
-          ]}
-        >
-          <View
-            style={[
-              styles.tickCircle,
-              { borderColor: isActive ? 'green' : '#8BC34A' },
-            ]}
-          >
-            <MaterialIcons
-              name="check"
-              size={14}
-              color={isActive ? 'green' : '#8BC34A'}
-            />
-          </View>
-
-          <Text
-            style={[
-              styles.statusText,
-              { color: isActive ? 'green' : '#8BC34A' },
-            ]}
-          >
-            {item.status}
+        <View style={styles.loaderContainer}>
+          <Text>
+            Something went wrong
           </Text>
         </View>
       </View>
-    </View>
-  );
-};
-export default function DriverDiscontinueList({ navigation }: any) {
-  const [search, setSearch] = useState('');
+    );
+  }
 
-  const filteredData = drivers.filter(
-    item =>
-      item.name.toLowerCase().includes(search.toLowerCase()) ||
-      item.phone.includes(search) ||
-      item.license.toLowerCase().includes(search.toLowerCase()),
-  );
   return (
     <View style={commonstyles.container}>
-      <AppHeader title="DriverDiscontinueList" />
-      <SearchInput
-        placeholder="Search driver..."
-        value={search}
-        onChangeText={setSearch}
-      />
-      <CustomFlatList
-        data={filteredData}
-        renderItem={renderItem}
-        onItemPress={item => {
-          console.log('Clicked:', item);
-          navigation.navigate(HOME_ROUTES.DISCONTINUEDRIVER, { item });
-        }}
-      />
+      <AppHeader title="Driver Discontinue List" />
+
+      <View style={styles.container}>
+        {/* SEARCH */}
+
+        <SearchInput
+          placeholder="Search driver..."
+          value={search}
+          onChangeText={setSearch}
+          containerStyle={styles.searchInput}
+        />
+
+        {/* LIST */}
+
+        <CustomFlatList
+          data={filteredData}
+          renderItem={renderItem}
+          keyExtractor={(
+            item: any,
+            index: number,
+          ) =>
+            item?.driver_id?.toString() ||
+            index.toString()
+          }
+          emptyMessage="No drivers found 🚚"
+          contentContainerStyle={{
+            paddingBottom: hp(3),
+          }}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.background,
-    borderRadius: moderateScale(12),
-    padding: moderateScale(14),
-    marginVertical: hp(1),
-    marginHorizontal: wp(3),
-    elevation: 2,
+  container: {
+    paddingHorizontal: wp(2),
+    paddingTop: hp(1),
   },
+
+  searchInput: {
+    marginBottom: hp(1.5),
+  },
+
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  /* ---------------- CARD ---------------- */
+
+  card: {
+    backgroundColor: '#FFFFFF',
+
+    borderWidth: 1,
+    borderColor: '#D9D9D9',
+
+    paddingVertical: hp(1.8),
+    paddingHorizontal: wp(4),
+
+    marginBottom: hp(1.5),
+  },
+
+  /* ---------------- TOP ROW ---------------- */
 
   topRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
   },
 
   leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1, // 👈 important
+    flex: 1,
   },
 
   rightSection: {
+    marginLeft: wp(2),
+  },
+
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    maxWidth: '50%', // 👈 prevent overflow
   },
 
   name: {
-    fontWeight: '600',
-    fontSize: moderateScale(14),
+    marginLeft: wp(2),
+
+    fontSize: normalizeFont(15),
+    fontWeight: '700',
+
+    color: '#2D2D2D',
   },
 
   phone: {
-    fontSize: moderateScale(12),
-    color: '#777',
+    marginTop: hp(0.4),
+    marginLeft: wp(7),
+
+    fontSize: normalizeFont(12),
+
+    color: '#B0B0B0',
   },
 
   license: {
+    marginLeft: wp(2),
+
+    fontSize: normalizeFont(14),
     fontWeight: '600',
-    fontSize: moderateScale(12),
-    flexShrink: 1, // 👈 prevents overflow
+
+    color: '#2D2D2D',
   },
+
+  /* ---------------- DIVIDER ---------------- */
 
   divider: {
     height: 1,
-    backgroundColor: '#E0E0E0',
-    marginVertical: hp(1),
+    backgroundColor: '#E5E5E5',
+
+    marginVertical: hp(1.8),
   },
+
+  /* ---------------- BOTTOM ROW ---------------- */
 
   bottomRow: {
     flexDirection: 'row',
@@ -172,30 +370,64 @@ const styles = StyleSheet.create({
   },
 
   expiry: {
-    fontSize: moderateScale(12),
-    color: '#777',
+    fontSize: normalizeFont(12),
+    color: '#A5A5A5',
   },
 
-  statusContainer: {
+  /* ---------------- STATUS ---------------- */
+
+  statusWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: wp(2.5),
-    paddingVertical: hp(0.5),
-    borderRadius: 20,
   },
 
-  tickCircle: {
-    width: moderateScale(18),
-    height: moderateScale(18),
-    borderRadius: moderateScale(9),
+  checkCircle: {
+    width: wp(8),
+    height: wp(8),
+
+    borderRadius: wp(4),
+
     borderWidth: 2,
-    justifyContent: 'center',
+    borderColor: '#3F5C8A',
+
+    backgroundColor: '#fff',
+
     alignItems: 'center',
-    marginRight: wp(1),
+    justifyContent: 'center',
+
+    marginRight: -wp(2),
+
+    zIndex: 10,
+    elevation: 5,
+  },
+
+  checkText: {
+    color: '#3F5C8A',
+
+    fontSize: normalizeFont(14),
+    fontWeight: '700',
+  },
+
+  statusButton: {
+    backgroundColor: '#3F5C8A',
+
+    minWidth: wp(28),
+
+    alignItems: 'center',
+    justifyContent: 'center',
+
+    paddingVertical: hp(0.8),
+
+    borderRadius: 3,
+
+    paddingLeft: wp(5),
+    paddingRight: wp(4),
   },
 
   statusText: {
-    fontWeight: '600',
-    fontSize: moderateScale(12),
+    color: '#fff',
+
+    fontSize: normalizeFont(12),
+    fontWeight: '700',
   },
 });

@@ -164,19 +164,35 @@ const styles = StyleSheet.create({
     color: '#444',
   },
 
-  submitButton: {
-    marginHorizontal: wp(5),
-    marginTop: hp(3),
-    backgroundColor: '#1C4FA3',
-    paddingVertical: hp(2),
-    borderRadius: moderateScale(10),
-    elevation: 3,
-  },
+submitButton: {
+  justifyContent: 'center',
+  alignItems: 'center',
+  alignSelf: 'center',
 
-  submitButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: moderateScale(16),
-    textAlign: 'center',
-  },
+  width: 213,
+  height: 56,
+
+  marginHorizontal: wp(5),
+  marginTop: hp(3),
+
+  backgroundColor: colors.primary,
+
+  borderRadius: moderateScale(10),
+
+  elevation: 3,
+},
+
+submitButtonText: {
+  color: '#fff',
+
+  fontWeight: '700',
+
+  fontSize: moderateScale(18),
+
+  lineHeight: moderateScale(22),
+
+  textAlign: 'center',
+
+  includeFontPadding: false,
+},
 });

@@ -18,13 +18,13 @@ import { wp } from '@utils/responsive';
 import FormContainer from '@components/custumcomponents/FormContainer';
 import { useBankdetailsMutation } from '@app/redux/mutation/authApi';
 import CustomDropdown from '@components/dropdown/CustomDropdown';
-import { bankOptions } from '@utils/constants';
+import { Accounttypes, bankOptions } from '@utils/constants';
+import { setKycVerified } from '@app/redux/slices/AuthSlice';
 
 export default function Bankdetails() {
   const [errors, setErrors] = useState<any>({});
   const { user } = useAppSelector(state => state.auth);
   const vendorid = user?.id;
-  console.log(vendorid);
   const dispatch = useAppDispatch();
   const navigation = useNavigation();
   const [bankdetails] = useBankdetailsMutation();
@@ -83,16 +83,28 @@ export default function Bankdetails() {
     }
     try {
       const resp = await bankdetails(values).unwrap();
-      console.log('Bank details response:', resp);
-      if (resp.status == '00') {
-        dispatch(setBankAdded(true));
-      }
-      // dispatch(setBankAdded(true));
-      navigation.goBack();
-    } catch (error) {}
-    // console.log({ values });
 
-    // navigation.navigate(HOME_ROUTES.TEMP_DASHBOARD);
+
+      if (resp.status === '00') {
+        dispatch(setKycVerified(true));
+
+        Alert.alert('Success', 'KYC Updated Successfully');
+
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'HomeController' }],
+        });
+      } else {
+        Alert.alert('Error', 'Error Occurred on Server');
+      }
+    } catch (error: any) {
+      Alert.alert(
+        'Error',
+        error?.data?.message ||
+        error?.message ||
+        'Something went wrong',
+      );
+    }
   };
 
   return (
@@ -100,6 +112,11 @@ export default function Bankdetails() {
       <AppHeader title="Banks detail" />
       <FormContainer disableTopSafeArea>
         <CustomCard style={styles.card}>
+          <LocalInput
+            label="IFSC Code"
+            value={values.ifsc_code}
+            onChangeText={handleChange('ifsc_code')}
+          />
           {/* Account Holder */}
           <CustomDropdown
             data={bankOptions}
@@ -110,15 +127,42 @@ export default function Bankdetails() {
               handleChange('ifsc_code')(item.ifsc);
             }}
           />
+
+          {/* Account Number */}
+          <LocalInput
+            label="Account Number"
+            value={values.bank_ac_number}
+            onChangeText={handleChange('bank_ac_number')}
+            keyboardType="number-pad"
+            error={!!errors.bank_ac_number}
+            errorMessage={errors.bank_ac_number}
+          />
+
+          {/* Confirm Account Number */}
+          <LocalInput
+            label="Confirm Account Number"
+            value={values.bank_ac_number_verify}
+            onChangeText={handleChange('bank_ac_number_verify')}
+            keyboardType="number-pad"
+            error={!!errors.bank_ac_number_verify}
+            errorMessage={errors.bank_ac_number_verify}
+          />
           <LocalInput
             label="Account Holder Name"
             value={values.bank_ac_holder_name}
             onChangeText={handleChange('bank_ac_holder_name')}
           />
-
           {/* Account Type */}
-          <Text style={styles.label}>Account Type</Text>
-
+          {/* <Text style={styles.label}>Account Type</Text> */}
+          <CustomDropdown
+            label="Account Type"
+            data={Accounttypes}
+            value={values.account_type}
+            onSelect={item => {
+              handleChange('account_type')(item.value);
+            }}
+          />
+          {/* 
           <View style={styles.accountTypeRow}>
             <TouchableOpacity
               style={[
@@ -153,34 +197,12 @@ export default function Bankdetails() {
                 Current
               </Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
 
-          {/* Account Number */}
-          <LocalInput
-            label="Account Number"
-            value={values.bank_ac_number}
-            onChangeText={handleChange('bank_ac_number')}
-            keyboardType="number-pad"
-            error={!!errors.bank_ac_number}
-            errorMessage={errors.bank_ac_number}
-          />
 
-          {/* Confirm Account Number */}
-          <LocalInput
-            label="Confirm Account Number"
-            value={values.bank_ac_number_verify}
-            onChangeText={handleChange('bank_ac_number_verify')}
-            keyboardType="number-pad"
-            error={!!errors.bank_ac_number_verify}
-            errorMessage={errors.bank_ac_number_verify}
-          />
 
           {/* IFSC */}
-          <LocalInput
-            label="IFSC Code"
-            value={values.ifsc_code}
-            onChangeText={handleChange('ifsc_code')}
-          />
+
 
           {/* Bank Name */}
           {/* <LocalInput

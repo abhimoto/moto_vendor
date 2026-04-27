@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { colors } from '@utils/colors';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   return (
@@ -19,29 +20,43 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
             return (
               <TouchableOpacity
                 key={index}
-                style={styles.centerButton}
+                style={styles.centerTab}
                 onPress={onPress}
               >
-                <MaterialIcons
-                  name="inventory"
-                  size={26}
-                  color="#ffffff"
-                  style={{ transform: [{ rotate: '-45deg' }] }}
-                />
+                <View style={styles.centerButton}>
+                  <MaterialIcons
+                    name="inventory"
+                    size={26}
+                    color="#ffffff"
+                    style={{ transform: [{ rotate: '-45deg' }] }}
+                  />
+                </View>
+
+                <Text
+                  style={{
+                    marginTop: 6,
+                    fontSize: 12,
+                    color: isFocused ? colors.primary : colors.text,
+                    fontWeight: '500',
+                  }}
+                >
+                  New Load
+                </Text>
               </TouchableOpacity>
             );
           }
 
           const iconMap: any = {
-            Home: 'home',
-            Expense: 'credit-card',
-            Payments: 'account-balance-wallet',
-            Profile: 'person',
+            Home: 'home-outline',
+            Expense: 'file-document-outline',
+            Payments: 'wallet-outline',
+            Profile: 'account-outline',
           };
 
           return (
             <TouchableOpacity key={index} style={styles.tab} onPress={onPress}>
-              <MaterialIcons
+
+              <MaterialCommunityIcons
                 name={iconMap[route.name]}
                 size={22}
                 color={isFocused ? colors.primary : colors.text}
@@ -76,10 +91,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
 
+  centerTab: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
   centerButton: {
-    position: 'absolute',
-    top: -30,
-    alignSelf: 'center',
     backgroundColor: colors.primary,
     width: 70,
     height: 70,
@@ -88,5 +105,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     elevation: 10,
     transform: [{ rotate: '45deg' }],
+    marginTop: -53, // lifts button but keeps label aligned
   },
 });

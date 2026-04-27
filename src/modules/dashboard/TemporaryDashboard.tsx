@@ -13,37 +13,35 @@ import { useAppSelector } from '@app/hooks/hooks';
 type NavigationProp = NativeStackNavigationProp<HomeStackParamList>;
 
 export default function TemporaryDashboard() {
-  const { vehicleAdded, kycCompleted, bankAdded } = useAppSelector(
-    state => state.onboarding.vendorStatus,
-  );
-  const isAuthenticated = useAppSelector(state => state.auth.isAuthenticated);
+  const {
+    vendor_onboarded,
+    vehicle_verified,
+    kyc_verified,
+  } = useAppSelector(state => state.auth);
 
-  console.log({ vehicleAdded, kycCompleted, bankAdded, isAuthenticated });
   const navigation = useNavigation<NavigationProp>();
   const steps = [
-    {
-      title: 'Registration',
-      subtitle: 'Registration Completed Successfully',
-      status: isAuthenticated,
-    },
-    {
-      title: 'Validate Vehicle',
-      subtitle: 'Validate at least 1 vehicle to proceed',
-      status: vehicleAdded,
-    },
-    {
-      title: 'KYC Verification',
-      subtitle: 'KYC unlocks after adding 1 vehicle',
-      status: bankAdded,
-    },
-  ];
+  {
+    title: 'Registration',
+    subtitle: 'Registration Completed Successfully',
+    status: vendor_onboarded,
+  },
+  {
+    title: 'Validate Vehicle',
+    subtitle: 'Validate at least 1 vehicle to proceed',
+    status: vehicle_verified,
+  },
+  {
+    title: 'KYC Verification',
+    subtitle: 'KYC unlocks after adding 1 vehicle',
+    status: kyc_verified,
+  },
+];
 
   return (
     <View style={commonstyles.flex1}>
       <View
-        style={[commonstyles.container, commonstyles.p20, commonstyles.mt50]}
-      >
-        {/* STEP PROGRESS */}
+        style={[commonstyles.container, commonstyles.p20, commonstyles.mt50]} >
         {steps.map((step, index) => {
           const isCompleted = step.status === true;
           const isLast = index === steps.length - 1;
@@ -75,29 +73,41 @@ export default function TemporaryDashboard() {
         })}
 
         {/* ACTION CARDS */}
-        <View style={styles.cardRow}>
-          <CustomCard style={styles.vehicleCard}>
-            <MaterialIcons name="local-shipping" size={35} />
-            <Text style={styles.cardTitle}>Validate Vehicle</Text>
-            <Text style={styles.smallText}>0 Added</Text>
+       <View style={styles.cardRow}>
+  {/* VEHICLE CARD */}
+  <CustomCard style={styles.vehicleCard}>
+    <MaterialIcons name="local-shipping" size={35} />
+    <Text style={styles.cardTitle}>Validate Vehicle</Text>
 
-            <CustomButton
-              title="Add"
-              onPress={() => navigation.navigate(HOME_ROUTES.VEHICLE_SCREEN)}
-            />
-          </CustomCard>
+    <Text style={styles.smallText}>
+      {vendor_onboarded
+        ? 'Ready to add vehicle'
+        : 'Complete onboarding first'}
+    </Text>
 
-          <CustomCard style={styles.bankCard}>
-            <MaterialIcons name="account-balance" size={35} />
-            <Text style={styles.cardTitle}>Bank Details</Text>
-            <Text style={styles.locked}>Locked</Text>
+    <CustomButton
+      title="Add"
+      onPress={() => navigation.navigate(HOME_ROUTES.VEHICLE_SCREEN)}
+      disabled={!vendor_onboarded}
+    />
+  </CustomCard>
 
-            <CustomButton
-              title="Unlock"
-              onPress={() => navigation.navigate(HOME_ROUTES.ADDBANK_DETAILS)}
-            />
-          </CustomCard>
-        </View>
+  {/* KYC CARD */}
+  <CustomCard style={styles.bankCard}>
+    <MaterialIcons name="account-balance" size={35} />
+    <Text style={styles.cardTitle}>KYC Verification</Text>
+
+    <Text style={styles.locked}>
+      {vehicle_verified ? 'Unlocked' : 'Locked'}
+    </Text>
+
+    <CustomButton
+      title="Start"
+      onPress={() => navigation.navigate(HOME_ROUTES.ADDBANK_DETAILS)}
+      disabled={!vehicle_verified}
+    />
+  </CustomCard>
+</View>
       </View>
     </View>
   );

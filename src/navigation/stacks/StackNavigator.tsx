@@ -1,11 +1,10 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeController from '@modules/dashboard/HomeController';
-import TemporaryDashboard from '@modules/dashboard/temporarydashboard/TemporaryDashboard';
+import TemporaryDashboard from '@modules/dashboard/TemporaryDashboard';
 import AddVehicle from '@modules/vehicles/AddVehicle';
 import ValidateVehicles from '@modules/vehicles/ValidateVehicles';
 import VerifiedVehicles from '@modules/vehicles/VerifiedVehicles';
-import Bankdetails from '@modules/payment/Bankdetails';
 import OnboardDriver from '@modules/driver/OnboardDriver';
 import DriverScan from '@modules/driver/DriverScan';
 import DriverIndex from '@modules/driver/DriverIndex';
@@ -18,16 +17,18 @@ import VehicleDiscontinueList from '@modules/vehicles/VehicleDiscontinueList';
 import VehicleExpiry from '@modules/vehicles/VehicleExpiry';
 import Tracking from '@modules/tracking/Tracking';
 import DriverDiscontinueList from '@modules/driver/DriverDiscontinueList';
+import Bankdetails from '@modules/payment/Bankdetails';
 
 const Stack = createNativeStackNavigator();
 
 export default function HomeStack() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+   <Stack.Navigator
+  initialRouteName="HomeController"
+  screenOptions={{ headerShown: false }}
+>
       <Stack.Screen name="HomeController" component={HomeController} />
-
-      {/* <Stack.Screen name="TemporaryDashboard" component={TemporaryDashboard} /> */}
-
+      <Stack.Screen name="TemporaryDashboard" component={TemporaryDashboard} />
       <Stack.Screen name="VehicleScreen" component={AddVehicle} />
       <Stack.Screen name="ValidateVehicles" component={ValidateVehicles} />
       <Stack.Screen name="VerifiedVehicles" component={VerifiedVehicles} />

@@ -6,7 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { colors } from '@utils/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '@navigation/types';
-import { AUTH_ROUTES } from '@navigation/routes';
+import { AUTH_ROUTES, HOME_ROUTES } from '@navigation/routes';
 import {
   useSendOtpMutation,
   useVerifyOtpMutation,
@@ -70,22 +70,45 @@ export default function Login() {
   // ✅ Send OTP
   const handleSendOtp = async () => {
     if (!mobile || mobile.length !== 10) {
-      showSnackbar('Enter valid mobile number', 'error');
+      showSnackbar(
+        'Enter valid mobile number',
+        'error',
+      );
       return;
     }
+
     dispatch(setMobileRedux(mobile));
+
     try {
-      const res = await sendOtp({ mobile_number: mobile }).unwrap();
-      console.log('OTP Sent:', res);
+      const res = await sendOtp({
+        mobile_number: mobile,
+      }).unwrap();
 
-      setOtpSent(true);
-      setTimer(60); // ✅ reset timer
-      setOtp(['', '', '', '']);
+      if (res.status === '00') {
+        setOtpSent(true);
 
-      showSnackbar('OTP sent successfully', 'success');
+        // ✅ reset timer
+        setTimer(60);
+
+        // ✅ clear old otp
+        setOtp(['', '', '', '']);
+
+        showSnackbar(
+          'OTP sent successfully',
+          'success',
+        );
+      } else {
+        showSnackbar(
+          res?.message || 'Failed to send OTP',
+          'error',
+        );
+      }
     } catch (err: any) {
-      console.log('Send OTP Error:', err);
-      showSnackbar(err?.data?.message || 'Failed to send OTP', 'error');
+      showSnackbar(
+        err?.data?.message ||
+        'Failed to send OTP',
+        'error',
+      );
     }
   };
 
@@ -122,37 +145,67 @@ export default function Login() {
         otp: enteredOtp,
       }).unwrap();
 
-      console.log('====', res);
+      console.log('Verify Response:', res);
 
       if (res?.status === '00') {
-        // Success case
-
-        if (res.userDetails.status === '01') {
-          navigation.navigate(AUTH_ROUTES.VENDORONBOARDING);
-        } else {
-          dispatch(
-            setAuthData({
-              token: '',
-              refreshToken: null,
-              user: {
-                id: res?.userDetails?.vendorid,
-                companyName: res?.userDetails?.companyName,
-                mobile: res?.userDetails?.mobileNo,
-                vendorOnboarded: res?.userDetails?.vendorOnboarded || false,
-                kycVerify: res?.userDetails?.kycVerify || false,
-              },
-            }),
+        const userDetails = res?.userDetails;
+        if (userDetails?.status === '01') {
+          showSnackbar(
+            res?.message || 'OTP verified successfully',
+            'success',
           );
+
+          navigation.navigate(
+            AUTH_ROUTES.VENDORONBOARDING,
+          );
+
+          return;
         }
 
-        showSnackbar(res?.message || 'Login successful', 'success');
+        // ✅ Existing Vendor Login
+        dispatch(
+          setAuthData({
+            token: '',
+            refreshToken: null,
+
+            user: {
+              id: userDetails?.vendorid || '',
+              companyName:
+                userDetails?.companyName || '',
+              mobile:
+                userDetails?.mobileNo || '',
+            },
+
+            vendor_onboarded:
+              userDetails?.vendor_onboarded ||
+              false,
+
+            kyc_verified:
+              userDetails?.kyc_verify || false,
+
+            vehicle_verified:
+              userDetails?.vehicle_verify_flag ===
+              'Y',
+          }),
+        );
+
+        showSnackbar(
+          res?.message || 'Login successful',
+          'success',
+        );
       } else {
-        showSnackbar(res?.message || 'Login failed', 'error');
-        return;
+        showSnackbar(
+          res?.message || 'Login failed',
+          'error',
+        );
       }
     } catch (err: any) {
       console.log('Verify Error:', err);
-      showSnackbar(err?.data?.message || 'Invalid OTP', 'error');
+
+      showSnackbar(
+        err?.data?.message || 'Invalid OTP',
+        'error',
+      );
     }
   };
 
@@ -192,52 +245,54 @@ export default function Login() {
       <CustomButton
         onPress={handleSendOtp}
         title={sending ? 'Sending...' : 'Send OTP'}
-        style={{ backgroundColor: colors.primary, marginTop: 15 }}
+        style={styles.loginbtn}
+        textStyle={styles.VerifyText}
         disabled={sending || mobile.length !== 10}
       />
+      <View style={styles.otpcontainer}>
+        {/* OTP Section */}
+        {otpSent && (
+          <>
+            <Text style={styles.label}>Check your SMS For OTP</Text>
 
-      {/* OTP Section */}
-      {otpSent && (
-        <>
-          <Text style={styles.label}>Check your SMS For OTP</Text>
+            <View style={styles.otpRow}>
+              {otp.map((item, index) => (
+                <TextInput
+                  key={index}
+                  ref={ref => (inputRefs.current[index] = ref!)}
+                  value={item}
+                  keyboardType="numeric"
+                  maxLength={1}
+                  style={styles.otpBox}
+                  onChangeText={text => handleOtpChange(text, index)}
+                  onKeyPress={e => handleKeyPress(e, index)}
+                />
+              ))}
+            </View>
 
-          <View style={styles.otpRow}>
-            {otp.map((item, index) => (
-              <TextInput
-                key={index}
-                ref={ref => (inputRefs.current[index] = ref!)}
-                value={item}
-                keyboardType="numeric"
-                maxLength={1}
-                style={styles.otpBox}
-                onChangeText={text => handleOtpChange(text, index)}
-                onKeyPress={e => handleKeyPress(e, index)}
-              />
-            ))}
-          </View>
+            {/* Timer / Resend */}
+            {timer > 0 ? (
+              <Text style={styles.expireText}>OTP expires in {timer} sec</Text>
+            ) : (
+              <Text
+                style={[styles.expireText, { color: colors.primary }]}
+                onPress={handleSendOtp}
+              >
+                Resend OTP
+              </Text>
+            )}
 
-          {/* Timer / Resend */}
-          {timer > 0 ? (
-            <Text style={styles.expireText}>OTP expires in {timer} sec</Text>
-          ) : (
-            <Text
-              style={[styles.expireText, { color: colors.primary }]}
-              onPress={handleSendOtp}
-            >
-              Resend OTP
-            </Text>
-          )}
-
-          {/* Verify */}
-          <CustomButton
-            onPress={handleVerify}
-            title={verifying ? 'Verifying...' : 'Verify'}
-            style={{ backgroundColor: colors.primary }}
-            disabled={verifying || otp.join('').length !== 4}
-          />
-        </>
-      )}
-
+            {/* Verify */}
+            <CustomButton
+              onPress={handleVerify}
+              title={verifying ? 'Verifying...' : 'Verify'}
+              style={styles.loginbtn}
+              textStyle={styles.VerifyText}
+              disabled={verifying || otp.join('').length !== 4}
+            />
+          </>
+        )}
+      </View>
       {/* Snackbar */}
       <AppSnackbar
         visible={snackbar.visible}
@@ -310,4 +365,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: 'gray',
   },
+  loginbtn: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    marginTop: 15,
+    width: 213,
+    height: 56,
+    alignSelf: 'center',
+    borderRadius: 10,
+    padding: 10
+  },
+  otpcontainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  VerifyText: {
+    fontSize: 24
+  }
 });

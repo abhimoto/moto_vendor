@@ -1,3 +1,5 @@
+
+
 type Language = {
   label: string;
   value: string;
@@ -41,15 +43,16 @@ export const vehicles = [
 ];
 
 export const truckBodyTypes = [
-  { label: 'Flatbed', value: 'flatbed' },
-  { label: 'Box Truck', value: 'box_truck' },
-  { label: 'Refrigerated (Reefer)', value: 'reefer' },
-  { label: 'Tanker', value: 'tanker' },
-  { label: 'Tipper / Dump Truck', value: 'tipper' },
-  { label: 'Container Truck', value: 'container_truck' },
-  { label: 'Car Carrier', value: 'car_carrier' },
-  { label: 'Curtain Side', value: 'curtain_side' },
-  { label: 'Low Bed Trailer', value: 'low_bed_trailer' },
+  // { label: 'Flatbed', value: 'flatbed' },
+  // { label: 'Box Truck', value: 'box_truck' },
+  // { label: 'Refrigerated (Reefer)', value: 'reefer' },
+  // { label: 'Tanker', value: 'tanker' },
+  // { label: 'Tipper / Dump Truck', value: 'tipper' },
+  // { label: 'Container Truck', value: 'container_truck' },
+  // { label: 'Car Carrier', value: 'car_carrier' },
+  // { label: 'Curtain Side', value: 'curtain_side' },
+  // { label: 'Low Bed Trailer', value: 'low_bed_trailer' },
+  
   { label: 'High Bed', value: 'high_bed' },
   { label: 'Open Body', value: 'open_body' },
   { label: 'Closed Body', value: 'closed_body' },
@@ -103,12 +106,16 @@ export const verifiedvehicles = [
   },
 ];
 
+// export const columns = [
+//   { key: 'name', title: 'Name', flex: 2, minWidth: 120 },
+//   { key: 'age', title: 'Age', flex: 1, minWidth: 80 },
+//   { key: 'city', title: 'City', flex: 2, minWidth: 120 },
+// ];
 export const columns = [
-  { key: 'name', title: 'Name', flex: 2, minWidth: 120 },
-  { key: 'age', title: 'Age', flex: 1, minWidth: 80 },
-  { key: 'city', title: 'City', flex: 2, minWidth: 120 },
+  { key: 'cov', title: 'COV', flex: 2, minWidth: 120 },
+  { key: 'issueDate', title: 'Issue Date', flex: 2, minWidth: 120 },
+  { key: 'expiryDate', title: 'Expiry Date', flex: 2, minWidth: 120 },
 ];
-
 export const licensedata: User[] = [
   { id: '1', name: 'Abhishek', age: 25, city: 'Mumbai' },
   { id: '2', name: 'Rahul', age: 28, city: 'Delhi' },
@@ -148,3 +155,39 @@ export const bankOptions = [
   { label: 'Tamilnad Mercantile Bank', value: 'TMB', ifsc: 'TMBL' },
   { label: 'Nainital Bank', value: 'NAINITAL', ifsc: 'NTBL' },
 ];
+
+export const vehicleSegments = [
+  { id: 1, label: 'Mini', value: 'MINI' },
+  { id: 2, label: 'Medium', value: 'MEDIUM' },
+  { id: 3, label: 'Heavy', value: 'HEAVY' },
+];
+
+export const formatDate = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+};
+
+export const vehicleWeightRanges = [
+  { min: 0, max: 1000, vehicleType: 'MINI' },
+  { min: 1001, max: 3000, vehicleType: 'MEDIUM' },
+  { min: 3001, max: 7500, vehicleType: 'HEAVY' },
+  { min: 7501, max: 12000, vehicleType: 'LCV' },
+  { min: 12001, max: 25000, vehicleType: 'MCV' },
+  { min: 25001, max: 50000, vehicleType: 'HCV' },
+];
+type Option = {
+  label: string;
+  value: string;
+};
+export const Accounttypes = [
+  { label: 'Saving Account', value: 'saving' },
+  { label: 'Current Account', value: 'current' },
+];
+
+export const GST_REGEX =
+  /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+export const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;

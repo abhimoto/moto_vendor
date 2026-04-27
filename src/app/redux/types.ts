@@ -14,12 +14,15 @@ export type User = {
   vendorOnboarded?: boolean;
   kycVerify?: boolean;
 };
-export type AuthState = {
+export interface AuthState {
   token: string | null;
   refreshToken: string | null;
   user: User | null;
   isAuthenticated: boolean;
-};
+  kyc_verified: boolean;      // ✅ Consistent naming
+  vehicle_verified: boolean;   // ✅ Consistent naming
+  vendor_onboarded: boolean;   // ✅ Consistent naming
+}
 
 export type DashboardState = {
   selectedModule: string | null;
@@ -91,4 +94,12 @@ export interface LoginResponse {
     kyc_verify: boolean;
     flag: string;
   };
+}
+
+export interface DeleteRequest {
+  vendorid: string;
+  vehicleid: string;
+  driverName: string;
+  Remark: string;
+  rating: string;
 }

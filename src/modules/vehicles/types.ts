@@ -1,21 +1,21 @@
 export type VehicleForm = {
-  vendorId: string;
-  vehicleno: string;
+  vendorid: string;
+  vehicleid: string;
   vehicleDetails: {
     registrationNo: string;
     bodyType: string;
   };
-  vehicleTypeDetails: {
-    weight: string;
+  VehicleTypesDetails: {
+    VehicleWeight: number;
     vehicleType: string;
     height: string;
     width: string;
     length: string;
   };
   vehiclePhotos: {
-    image1: string;
-    image2: string;
-    image3: string;
-    image4: string;
+    front_img: string;
+    back_img: string;
+    right_img: string;
+    left_img: string;
   };
 };

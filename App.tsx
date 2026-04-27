@@ -3,11 +3,11 @@ import { useColorScheme } from 'react-native';
 import { Provider as ReduxProvider } from 'react-redux';
 import { Provider as PaperProvider } from 'react-native-paper';
 import { NavigationContainer } from '@react-navigation/native';
-import store from '@app/redux/index';
+import { store, persistor } from '@app/redux';
 import { darkTheme, lightTheme } from '@utils/colors';
 import RootNavigator from '@navigation/RootNavigator';
-import i18n from '@translation/i18n';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { PersistGate } from 'redux-persist/integration/react';
 
 export default function App() {
   const scheme = useColorScheme();
@@ -15,13 +15,15 @@ export default function App() {
 
   return (
     <ReduxProvider store={store}>
-      <PaperProvider theme={theme}>
-        <SafeAreaProvider>
-          <NavigationContainer>
-            <RootNavigator />
-          </NavigationContainer>
-        </SafeAreaProvider>
-      </PaperProvider>
+      <PersistGate loading={null} persistor={persistor}>
+        <PaperProvider theme={theme}>
+          <SafeAreaProvider>
+            <NavigationContainer>
+              <RootNavigator />
+            </NavigationContainer>
+          </SafeAreaProvider>
+        </PaperProvider>
+      </PersistGate>
     </ReduxProvider>
   );
 }

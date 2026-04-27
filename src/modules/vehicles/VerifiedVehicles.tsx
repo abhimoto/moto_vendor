@@ -14,10 +14,10 @@ type RouteParams = {
 };
 
 export default function VehicleDetailsCard() {
-  const route = useRoute();
-  const { vehicleno } = route.params as RouteParams;
+  const route = useRoute<any>();
+  const vehicle = route.params?.vehicle;
 
-  const vehicle = verifiedvehicles.find(v => v.number === vehicleno);
+  console.log('Vehicle Data:', vehicle);
 
   if (!vehicle) {
     return (
@@ -27,63 +27,102 @@ export default function VehicleDetailsCard() {
     );
   }
 
-  // ✅ images array
-  const images = [
-    vehicle.image1,
-    vehicle.image2,
-    vehicle.image3,
-    vehicle.image4,
-  ].filter(Boolean);
+  const details = vehicle?.fullData?.vehicleDetails;
+
+  if (!details) {
+    return (
+      <View style={styles.center}>
+        <Text>No vehicle details available</Text>
+      </View>
+    );
+  }
 
   return (
     <>
-      <AppHeader title="Verified Vehicles" />
+      <AppHeader title="Vehicle Details" />
 
       <CustomFlatList
-        data={[vehicle]} // ✅ ONLY ONE ITEM
+        data={[details]} // ✅ use details
         contentContainerStyle={styles.container}
         renderItem={() => (
           <CustomCard style={styles.card}>
-            {/* Vehicle Details */}
-            <Text style={styles.vehicleNo}>Vehicle No : {vehicle.number}</Text>
+            {/* Vehicle Number */}
+            <Text style={styles.vehicleNo}>
+              Vehicle No : {details.registration_no}
+            </Text>
 
+            {/* Owner */}
+            <View style={styles.row}>
+              <Text style={styles.label}>Owner :</Text>
+              <Text style={styles.value}>{details.owner_name}</Text>
+            </View>
+
+            {/* Body Type */}
             <View style={styles.row}>
               <Text style={styles.label}>Body Type :</Text>
-              <Text style={styles.value}>{vehicle.bodytype}</Text>
+              <Text style={styles.value}>{details.body_type}</Text>
             </View>
 
+            {/* Manufacturer */}
             <View style={styles.row}>
-              <Text style={styles.label}>Weight :</Text>
-              <Text style={styles.value}>{vehicle.weight} kg</Text>
+              <Text style={styles.label}>Manufacturer :</Text>
+              <Text style={styles.value}>{details.vehicle_manufacturer}</Text>
             </View>
 
+            {/* Model */}
             <View style={styles.row}>
-              <Text style={styles.label}>Segment :</Text>
-              <Text style={styles.value}>{vehicle.segment}</Text>
+              <Text style={styles.label}>Model :</Text>
+              <Text style={styles.value}>{details.maker_model}</Text>
             </View>
 
+            {/* Fuel */}
             <View style={styles.row}>
-              <Text style={styles.label}>Size :</Text>
+              <Text style={styles.label}>Fuel :</Text>
+              <Text style={styles.value}>{details.fuel_type}</Text>
+            </View>
+
+            {/* Weight */}
+            <View style={styles.row}>
+              <Text style={styles.label}>Gross Weight :</Text>
               <Text style={styles.value}>
-                {vehicle.length} x {vehicle.width} x {vehicle.height}
+                {details.vehicle_gross_weight} kg
               </Text>
             </View>
 
-            {/* Images Section */}
-            <Text style={styles.imageTitle}>Vehicle Images</Text>
+            {/* RC Status */}
+            <View style={styles.row}>
+              <Text style={styles.label}>RC Status :</Text>
+              <Text style={styles.value}>{details.rc_status}</Text>
+            </View>
 
-            <View style={styles.imageColumn}>
-              {images.length > 0 ? (
-                images.map((img, index) => (
-                  <Image
-                    key={index}
-                    source={{ uri: img }}
-                    style={styles.image}
-                  />
-                ))
-              ) : (
-                <Text style={styles.noImage}>No Images Available</Text>
-              )}
+            {/* Registration Date */}
+            <View style={styles.row}>
+              <Text style={styles.label}>Reg Date :</Text>
+              <Text style={styles.value}>
+                {details.registration_date?.split('T')[0]}
+              </Text>
+            </View>
+
+            {/* Insurance */}
+            <View style={styles.row}>
+              <Text style={styles.label}>Insurance Upto :</Text>
+              <Text style={styles.value}>
+                {details.insurance_upto?.split('T')[0]}
+              </Text>
+            </View>
+
+            {/* Permit */}
+            <View style={styles.row}>
+              <Text style={styles.label}>Permit :</Text>
+              <Text style={styles.value}>{details.permit_type}</Text>
+            </View>
+
+            {/* Address */}
+            <View style={styles.row}>
+              <Text style={styles.label}>Address :</Text>
+              <Text style={styles.value}>
+                {details.present_address}
+              </Text>
             </View>
           </CustomCard>
         )}

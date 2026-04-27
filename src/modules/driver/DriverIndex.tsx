@@ -1,19 +1,20 @@
 import {
   StyleSheet,
   Text,
-  Touchable,
   TouchableOpacity,
   View,
+  ScrollView,
 } from 'react-native';
-import React, { useState } from 'react';
-import { IconButton } from 'react-native-paper';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { Formik } from 'formik';
+
 import DriverRegister from './DriverRegister';
 import DriverDocument from './DriverDocument';
-import { Formik } from 'formik';
-import { ScrollView } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { HOME_ROUTES } from '@navigation/routes';
 import AppHeader from '@components/custumcomponents/AppHeader';
+import { HOME_ROUTES } from '@navigation/routes';
+import { useGetdriverdatabyscanMutation } from '@app/redux/query/queryApi';
+
 import { moderateScale, normalizeFont, wp } from '@utils/responsive';
 import spacing from '@utils/spacing';
 import { colors } from '@utils/colors';
@@ -63,6 +64,7 @@ const initialValues: FormValues = {
   referencePhone: '',
   relation: '',
 };
+
 const TABS = [
   { key: 'register', label: 'Personal Information' },
   { key: 'document', label: 'Address & Identity Details' },
@@ -70,18 +72,96 @@ const TABS = [
 
 export default function DriverIndex() {
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+
   const [activeTab, setActiveTab] = useState<'register' | 'document'>(
     'register',
   );
 
-  const submit = () => {
-    navigation.navigate(HOME_ROUTES.LICENSEADD);
+  // ✅ Safe QR parsing
+  const scannedData = route.params?.scannedData || null;
+
+  const driverid = useMemo(() => {
+    try {
+      const parsed = scannedData ? JSON.parse(scannedData) : null;
+      return parsed?.driver_id || null;
+    } catch {
+      return null;
+    }
+  }, [scannedData]);
+
+  // ✅ API
+  const [getDriverData, { data, isLoading, isError }] =
+    useGetdriverdatabyscanMutation();
+
+  useEffect(() => {
+    if (driverid) {
+      getDriverData({ driver_id: driverid });
+    }
+  }, [driverid]);
+
+  // ✅ Extract driver
+  const driver = data?.data?.[0];
+
+  // ✅ Map API → Form
+const mappedValues: FormValues = useMemo(() => {
+  if (!driver) return initialValues;
+
+  // ✅ helper function
+  const getDocument = (type: string) => {
+    return (
+      driver?.documents?.find(
+        (item: any) => item.photo_type === type,
+      )?.photo_url || ''
+    );
   };
+
+  return {
+    licenseNumber: driver.driving_license_no || '',
+    dateofbirth: driver.DOB || '',
+    mobileno: driver.contact_no || '',
+    fullname: driver.full_name || '',
+    nickname: driver.nick_name || '',
+    email: driver.email_id || '',
+    building: driver.building || '',
+    street: driver.area || '',
+    pincode: driver.pincode || '',
+    taluka: driver.tahsil || '',
+    state: driver.state || '',
+    district: driver.district || '',
+    aadharNumber: driver.aadhar_no || '',
+    referenceName: driver.referred_person_name || '',
+    referencePhone: driver.referred_person_no || '',
+    relation: driver.relation || '',
+
+    // ✅ DOCUMENT IMAGES
+    licensefront: getDocument('license_front'),
+    licenseback: getDocument('license_back'),
+    aadharfront: getDocument('aadhar_front'),
+    aadharback: getDocument('aadhar_back'),
+  };
+}, [driver]);
+
+  const submit = (values: FormValues) => {
+  navigation.navigate(HOME_ROUTES.LICENSEADD, {
+    driverData: values, // ✅ full form data
+    driverId: driverid, // ✅ optional (good practice)
+  });
+};
+
+  if (isLoading) {
+    return <Text style={{ padding: 20 }}>Loading driver data...</Text>;
+  }
+
+  if (isError) {
+    return <Text style={{ padding: 20 }}>Failed to fetch driver data</Text>;
+  }
+
   return (
     <View style={styles.container}>
       <AppHeader title="Onboard Driver" />
 
-      {/* Body */}
+      {/* Tabs */}
       <View style={styles.tabContainer}>
         {TABS.map(tab => (
           <TouchableOpacity
@@ -90,7 +170,9 @@ export default function DriverIndex() {
               styles.tabButton,
               activeTab === tab.key && styles.activeTab,
             ]}
-            onPress={() => setActiveTab(tab.key as 'register' | 'document')}
+            onPress={() =>
+              setActiveTab(tab.key as 'register' | 'document')
+            }
           >
             <Text
               style={[
@@ -103,68 +185,50 @@ export default function DriverIndex() {
           </TouchableOpacity>
         ))}
       </View>
-      <View style={styles.content}>
-        <Formik initialValues={initialValues} onSubmit={submit}>
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            setFieldValue,
-          }) => (
-            <>
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {activeTab === 'register' ? (
-                  <DriverRegister
-                    values={values}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    onSubmit={handleSubmit}
-                    setFieldValue={setFieldValue}
-                  />
-                ) : (
-                  <DriverDocument
-                    values={values}
-                    onChange={handleChange}
-                    setFieldValue={setFieldValue}
-                    onBlur={handleBlur}
-                  />
-                )}
-              </ScrollView>
 
-              {/* Submit Button */}
-              <TouchableOpacity
-                style={styles.Submitbutton}
-                onPress={() => {
-                  if (activeTab === 'register') {
-                    setActiveTab('document');
-                  } else {
-                    handleSubmit();
-                  }
-                }}
-              >
-                <Text style={styles.buttonText}>
-                  {activeTab === 'register' ? 'Next' : 'Next'}
-                </Text>
-              </TouchableOpacity>
-            </>
-          )}
-        </Formik>
-      </View>
+      {/* Form */}
+      <Formik
+        initialValues={mappedValues}
+        enableReinitialize={true} 
+        onSubmit={submit}
+      >
+        {({ handleSubmit, values, setFieldValue }) => (
+          <View style={styles.content}>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {activeTab === 'register' ? (
+                <DriverRegister
+                  values={values}
+                  setFieldValue={setFieldValue}
+                />
+              ) : (
+                <DriverDocument
+                  values={values}
+                  setFieldValue={setFieldValue}
+                />
+              )}
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.Submitbutton}
+              onPress={() => {
+                if (activeTab === 'register') {
+                  setActiveTab('document');
+                } else {
+                  handleSubmit();
+                }
+              }}
+            >
+              <Text style={styles.buttonText}>Next</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+      </Formik>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-
-  headerTitle: {
-    fontSize: normalizeFont(16),
-    fontWeight: '600',
-  },
+  container: { flex: 1, backgroundColor: '#fff' },
 
   tabContainer: {
     flexDirection: 'row',
@@ -182,9 +246,7 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(10),
   },
 
-  activeTab: {
-    backgroundColor: '#fff',
-  },
+  activeTab: { backgroundColor: '#fff' },
 
   tabText: {
     color: '#fff',
@@ -192,9 +254,7 @@ const styles = StyleSheet.create({
     fontSize: normalizeFont(13),
   },
 
-  activeText: {
-    color: '#0D47A1',
-  },
+  activeText: { color: '#0D47A1' },
 
   content: {
     flex: 1,

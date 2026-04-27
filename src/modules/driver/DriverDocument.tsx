@@ -22,26 +22,26 @@ export default function DriverDocument() {
   return (
     <View style={styles.container}>
       {/* Address Fields */}
-      <CustomInput name="building" label="Building , Apartment" />
-      <CustomInput name="street" label="Street , Area" />
+      <CustomInput name="building" label="Building , Apartment" editable={false} />
+      <CustomInput name="street" label="Street , Area" editable={false} />
 
       {/* Row - Pin + Town */}
       <View style={styles.row}>
         <View style={styles.half}>
-          <CustomInput name="pincode" label="Pin code" keyboardType="numeric" />
+          <CustomInput name="pincode" label="Pin code" keyboardType="numeric" editable={false} />
         </View>
         <View style={styles.half}>
-          <CustomInput name="taluka" label="Town / Tahsil" />
+          <CustomInput name="taluka" label="Town / Tahsil" editable={false} />
         </View>
       </View>
 
       {/* Row - State + District */}
       <View style={styles.row}>
         <View style={styles.half}>
-          <CustomInput name="state" label="State" />
+          <CustomInput name="state" label="State" editable={false} />
         </View>
         <View style={styles.half}>
-          <CustomInput name="district" label="District" />
+          <CustomInput name="district" label="District" editable={false} />
         </View>
       </View>
 
@@ -50,6 +50,7 @@ export default function DriverDocument() {
         name="aadharNumber"
         label="Aadhaar Card Number"
         keyboardType="numeric"
+        editable={false}  
       />
 
       {/* Aadhaar Upload */}
@@ -93,6 +94,7 @@ export default function DriverDocument() {
       <CustomInput
         name="referenceName"
         label="Name of family member / Reference"
+        editable={false}
       />
 
       {/* Row - Phone + Relation */}
@@ -102,11 +104,12 @@ export default function DriverDocument() {
             name="referencePhone"
             label="Phone Number"
             keyboardType="phone-pad"
+            editable={false}
           />
         </View>
 
         <View style={styles.half}>
-          <CustomInput name="relation" label="Relation" />
+          <CustomInput name="relation" label="Relation"  editable={false}/>
         </View>
       </View>
     </View>
