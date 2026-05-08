@@ -4,15 +4,19 @@ import {
   TouchableOpacity,
   View,
   ActivityIndicator,
+    RefreshControl,
 } from 'react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState ,  useCallback,} from 'react';
 
 import commonstyles from '@utils/commonstyles';
 import AppHeader from '@components/custumcomponents/AppHeader';
 import SearchInput from '@components/custumcomponents/SearchInput';
 import CustomFlatList from '@components/custumcomponents/CustomFlatList';
 import { useGetunAssignedQuery } from '@app/redux/query/queryApi';
-import { useNavigation } from '@react-navigation/native';
+import {
+  useNavigation,
+  useFocusEffect,
+} from '@react-navigation/native';
 import { HOME_ROUTES } from '@navigation/routes';
 
 import {
@@ -30,24 +34,42 @@ export default function DiscontinueVehicles() {
   const vendorid = useSelector(
     (state: RootState) => state.auth.user?.id,
   );
-
+console.log(vendorid)
   const navigation = useNavigation<any>();
 
   const [search, setSearch] = useState('');
-
+const [refreshing, setRefreshing] =
+  useState(false);
 
   const {
     data: unAssignedData,
     isLoading,
     error,
+    refetch,
   } = useGetunAssignedQuery(
     { vendorid },
     {
       skip: !vendorid,
     },
   );
+useFocusEffect(
+  useCallback(() => {
+    if (vendorid) {
+      refetch();
+    }
+  }, [vendorid]),
+);
+const onRefresh = useCallback(async () => {
+  try {
+    setRefreshing(true);
 
-
+    await refetch();
+  } catch (e) {
+    console.log('Refresh Error:', e);
+  } finally {
+    setRefreshing(false);
+  }
+}, [refetch]);
   /* ---------------- FILTERED DATA ---------------- */
 
   const filteredVehicles = useMemo(() => {
@@ -209,18 +231,24 @@ export default function DiscontinueVehicles() {
 
         {/* LIST */}
 
-        <CustomFlatList
-          data={filteredVehicles}
-          renderItem={renderItem}
-          keyExtractor={(item: any, index: number) =>
-            item?.vehicleid?.toString() ||
-            index.toString()
-          }
-          emptyMessage="No vehicles found 🚚"
-          contentContainerStyle={{
-            paddingBottom: hp(3),
-          }}
-        />
+ <CustomFlatList
+  data={filteredVehicles}
+  renderItem={renderItem}
+  keyExtractor={(item: any, index: number) =>
+    item?.vehicleid?.toString() ||
+    index.toString()
+  }
+  emptyMessage="No vehicles found 🚚"
+  contentContainerStyle={{
+    paddingBottom: hp(3),
+  }}
+  refreshControl={
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    />
+  }
+/>
       </View>
     </View>
   );

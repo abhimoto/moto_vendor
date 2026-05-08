@@ -6,14 +6,19 @@ import {
   Text,
   Animated,
   TextInputProps,
+    TextStyle,
+
 } from 'react-native';
 import { colors } from '@utils/colors';
 import spacing from '@utils/spacing';
 
-interface LocalInputProps extends TextInputProps {
+interface LocalInputProps
+  extends TextInputProps {
   label?: string;
   error?: boolean;
   errorMessage?: string;
+
+  labelStyle?: TextStyle;
 }
 
 export default function LocalInput({
@@ -21,6 +26,7 @@ export default function LocalInput({
   value,
   error,
   errorMessage,
+    labelStyle: customLabelStyle,
   ...props
 }: LocalInputProps) {
   const [isFocused, setIsFocused] = useState(false);
@@ -40,8 +46,8 @@ export default function LocalInput({
     ? colors.primary
     : '#E0E0E0';
 
-  const labelColor = error ? colors.error : isFocused ? colors.primary : '#999';
-  const labelStyle = {
+  const labelColor = error ? colors.error : isFocused ? colors.primary : '#2A2A2A';
+ const animatedLabelStyle = {
     position: 'absolute' as const,
     left: spacing.md,
     zIndex: 2, // 👈 VERY IMPORTANT
@@ -66,8 +72,16 @@ export default function LocalInput({
   return (
     <View style={styles.container}>
       <View style={[styles.inputContainer, { borderColor }]}>
-        {label && <Animated.Text style={labelStyle}>{label}</Animated.Text>}
-
+      {label && (
+  <Animated.Text
+    style={[
+      animatedLabelStyle,
+      customLabelStyle,
+    ]}
+  >
+    {label}
+  </Animated.Text>
+)}
         <TextInput
           {...props}
           value={value}

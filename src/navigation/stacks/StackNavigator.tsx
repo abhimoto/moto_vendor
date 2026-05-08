@@ -18,6 +18,7 @@ import VehicleExpiry from '@modules/vehicles/VehicleExpiry';
 import Tracking from '@modules/tracking/Tracking';
 import DriverDiscontinueList from '@modules/driver/DriverDiscontinueList';
 import Bankdetails from '@modules/payment/Bankdetails';
+import EditVehicles from '@modules/vehicles/EditVehicles';
 
 const Stack = createNativeStackNavigator();
 
@@ -54,6 +55,7 @@ export default function HomeStack() {
       />
       <Stack.Screen name="VehicleExpiry" component={VehicleExpiry} />
       <Stack.Screen name="Tracking" component={Tracking} />
+      <Stack.Screen name='EditVehicles' component={EditVehicles}/>
     </Stack.Navigator>
   );
 }

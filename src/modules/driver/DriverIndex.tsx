@@ -104,50 +104,50 @@ export default function DriverIndex() {
   const driver = data?.data?.[0];
 
   // ✅ Map API → Form
-const mappedValues: FormValues = useMemo(() => {
-  if (!driver) return initialValues;
+  const mappedValues: FormValues = useMemo(() => {
+    if (!driver) return initialValues;
 
-  // ✅ helper function
-  const getDocument = (type: string) => {
-    return (
-      driver?.documents?.find(
-        (item: any) => item.photo_type === type,
-      )?.photo_url || ''
-    );
-  };
+    // ✅ helper function
+    const getDocument = (type: string) => {
+      return (
+        driver?.documents?.find(
+          (item: any) => item.photo_type === type,
+        )?.photo_url || ''
+      );
+    };
 
-  return {
-    licenseNumber: driver.driving_license_no || '',
-    dateofbirth: driver.DOB || '',
-    mobileno: driver.contact_no || '',
-    fullname: driver.full_name || '',
-    nickname: driver.nick_name || '',
-    email: driver.email_id || '',
-    building: driver.building || '',
-    street: driver.area || '',
-    pincode: driver.pincode || '',
-    taluka: driver.tahsil || '',
-    state: driver.state || '',
-    district: driver.district || '',
-    aadharNumber: driver.aadhar_no || '',
-    referenceName: driver.referred_person_name || '',
-    referencePhone: driver.referred_person_no || '',
-    relation: driver.relation || '',
+    return {
+      licenseNumber: driver.driving_license_no || '',
+      dateofbirth: driver.DOB || '',
+      mobileno: driver.contact_no || '',
+      fullname: driver.full_name || '',
+      nickname: driver.nick_name || '',
+      email: driver.email_id || '',
+      building: driver.building || '',
+      street: driver.area || '',
+      pincode: driver.pincode || '',
+      taluka: driver.tahsil || '',
+      state: driver.state || '',
+      district: driver.district || '',
+      aadharNumber: driver.aadhar_no || '',
+      referenceName: driver.referred_person_name || '',
+      referencePhone: driver.referred_person_no || '',
+      relation: driver.relation || '',
 
-    // ✅ DOCUMENT IMAGES
-    licensefront: getDocument('license_front'),
-    licenseback: getDocument('license_back'),
-    aadharfront: getDocument('aadhar_front'),
-    aadharback: getDocument('aadhar_back'),
-  };
-}, [driver]);
+      // ✅ DOCUMENT IMAGES
+      licensefront: getDocument('license_front'),
+      licenseback: getDocument('license_back'),
+      aadharfront: getDocument('aadhar_front'),
+      aadharback: getDocument('aadhar_back'),
+    };
+  }, [driver]);
 
   const submit = (values: FormValues) => {
-  navigation.navigate(HOME_ROUTES.LICENSEADD, {
-    driverData: values, // ✅ full form data
-    driverId: driverid, // ✅ optional (good practice)
-  });
-};
+    navigation.navigate(HOME_ROUTES.LICENSEADD, {
+      driverData: values, // ✅ full form data
+      driverId: driverid, // ✅ optional (good practice)
+    });
+  };
 
   if (isLoading) {
     return <Text style={{ padding: 20 }}>Loading driver data...</Text>;
@@ -179,6 +179,8 @@ const mappedValues: FormValues = useMemo(() => {
                 styles.tabText,
                 activeTab === tab.key && styles.activeText,
               ]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
             >
               {tab.label}
             </Text>
@@ -189,7 +191,7 @@ const mappedValues: FormValues = useMemo(() => {
       {/* Form */}
       <Formik
         initialValues={mappedValues}
-        enableReinitialize={true} 
+        enableReinitialize={true}
         onSubmit={submit}
       >
         {({ handleSubmit, values, setFieldValue }) => (
@@ -242,16 +244,17 @@ const styles = StyleSheet.create({
   tabButton: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    justifyContent: 'center', // 👈 ensures vertical center
+    paddingVertical: spacing.sm, // 👈 reduce height pressure
     borderRadius: moderateScale(10),
   },
 
   activeTab: { backgroundColor: '#fff' },
-
   tabText: {
     color: '#fff',
     fontWeight: '600',
-    fontSize: normalizeFont(13),
+    fontSize: normalizeFont(10.5), // 👈 slightly smaller for safety
+    textAlign: 'center',
   },
 
   activeText: { color: '#0D47A1' },

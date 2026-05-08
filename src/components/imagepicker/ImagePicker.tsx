@@ -87,21 +87,41 @@ export default function CustomImagePicker({
   };
 
   /* ---------------- RESULT ---------------- */
+  // const handleResult = (result: ImagePickerResponse) => {
+  //   setModalVisible(false);
+
+  //   if (result.assets && result.assets.length > 0) {
+  //     const asset = result.assets[0];
+
+  //     if (asset?.uri) {
+  //       setImageUri(asset.uri);
+  //     }
+
+  //     if (asset?.base64 && onImageSelected) {
+  //       onImageSelected(asset.base64);
+  //     }
+  //   }
+  // };
   const handleResult = (result: ImagePickerResponse) => {
-    setModalVisible(false);
+  setModalVisible(false);
 
-    if (result.assets && result.assets.length > 0) {
-      const asset = result.assets[0];
+  if (result.assets && result.assets.length > 0) {
+    const asset = result.assets[0];
 
-      if (asset?.uri) {
-        setImageUri(asset.uri);
-      }
-
-      if (asset?.base64 && onImageSelected) {
-        onImageSelected(asset.base64);
-      }
+    if (asset?.uri) {
+      setImageUri(asset.uri);
     }
-  };
+
+    if (asset?.base64 && onImageSelected) {
+      // ✅ include prefix
+      const mimeType = asset.type || 'image/jpeg';
+
+      const base64WithPrefix = `data:${mimeType};base64,${asset.base64}`;
+
+      onImageSelected(base64WithPrefix);
+    }
+  }
+};
 
   /* ---------------- REMOVE ---------------- */
   const handleRemove = () => {

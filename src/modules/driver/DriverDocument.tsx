@@ -5,19 +5,12 @@ import CustomInput from '@components/Inputs/CustomInput';
 import spacing from '@utils/spacing';
 import { moderateScale } from '@utils/responsive';
 import CustomButton from '@components/buttons/CustomButton';
-
-export default function DriverDocument() {
-  const [images, setImages] = useState({
-    aadharFront: '',
-    aadharBack: '',
-    licenseFront: '',
-    licenseBack: '',
-  });
-
-  const renderImage = (base64: string) => {
-    if (!base64) return null;
-    return { uri: `data:image/jpeg;base64,${base64}` };
-  };
+type Props = {
+  values: any;
+  setFieldValue: (field: string, value: any) => void;
+};
+export default function DriverDocument({ values, setFieldValue }: Props) {
+console.log(values)
 
   return (
     <View style={styles.container}>
@@ -54,41 +47,60 @@ export default function DriverDocument() {
       />
 
       {/* Aadhaar Upload */}
-      <View style={styles.row}>
-        <View style={styles.card}>
-          <Text style={styles.label}>Aadhaar Card Front</Text>
-          {images.aadharFront ? (
-            <Image
-              source={renderImage(images.aadharFront)}
-              style={styles.image}
-            />
-          ) : (
-            <CustomImagePicker
-              label="Upload Front"
-              onImageSelected={base64 =>
-                setImages(prev => ({ ...prev, aadharFront: base64 }))
-              }
-            />
-          )}
-        </View>
+   {/* Aadhaar Upload */}
+<View style={styles.row}>
+  <View style={styles.card}>
+    <Text style={styles.label}>
+      Aadhaar Card Front
+    </Text>
 
-        <View style={styles.card}>
-          <Text style={styles.label}>Aadhaar Card Back</Text>
-          {images.aadharBack ? (
-            <Image
-              source={renderImage(images.aadharBack)}
-              style={styles.image}
-            />
-          ) : (
-            <CustomImagePicker
-              label="Upload Back"
-              onImageSelected={base64 =>
-                setImages(prev => ({ ...prev, aadharBack: base64 }))
-              }
-            />
-          )}
-        </View>
-      </View>
+    {values?.aadharfront ? (
+      <Image
+        source={{
+          uri: values.aadharfront,
+        }}
+        style={styles.image}
+        resizeMode="cover"
+      />
+    ) : null}
+
+    {/* <CustomImagePicker
+      label="Upload Front"
+      onImageSelected={base64 =>
+        setFieldValue(
+          'aadharfront',
+          base64,
+        )
+      }
+    /> */}
+  </View>
+
+  <View style={styles.card}>
+    <Text style={styles.label}>
+      Aadhaar Card Back
+    </Text>
+
+    {values?.aadharback ? (
+      <Image
+        source={{
+          uri: values.aadharback,
+        }}
+        style={styles.image}
+        resizeMode="cover"
+      />
+    ) : null}
+
+    {/* <CustomImagePicker
+      label="Upload Back"
+      onImageSelected={base64 =>
+        setFieldValue(
+          'aadharback',
+          base64,
+        )
+      }
+    /> */}
+  </View>
+</View>
 
       {/* Reference */}
       <CustomInput

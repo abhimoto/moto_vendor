@@ -399,7 +399,7 @@ export default function AssignVehicle() {
       {/* Assignment Form - Only Show in Assign Tab */}
       {selectedTab === 'assign' && (
         <View style={styles.searchBox}>
-          <Text style={styles.dropdownLabel}>Select Vehicle Number *</Text>
+          {/* <Text style={styles.dropdownLabel}>Select Vehicle Number *</Text> */}
           <SearchableDropdown
             ref={vehicleDropdownRef}
             data={vehicles}
@@ -413,7 +413,7 @@ export default function AssignVehicle() {
             disabled={isAssigning}
           />
 
-          <Text style={styles.dropdownLabel}>Select Driver *</Text>
+          {/* <Text style={styles.dropdownLabel}>Select Driver *</Text> */}
           <SearchableDropdown
             ref={driverDropdownRef}
             data={drivers}
@@ -445,7 +445,7 @@ export default function AssignVehicle() {
             {isAssigning ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
-              <Text style={styles.submitText}>Assign Vehicle</Text>
+              <Text style={styles.submitText}>Submit</Text>
             )}
           </TouchableOpacity>
         </View>
@@ -494,7 +494,7 @@ export default function AssignVehicle() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: '#ffff',
   },
   loadingContainer: {
     flex: 1,
@@ -596,7 +596,7 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     marginTop: spacing.md,
-    backgroundColor: '#3F5C8A',
+    backgroundColor: '#385380',
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',

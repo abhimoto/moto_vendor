@@ -33,7 +33,6 @@ export default function DriverScan() {
 
   const handleScan = useCallback((data: string) => {
     try {
-      // Attempt to parse JSON data if needed
       let parsedData: any = data;
       try {
         parsedData = JSON.parse(data);

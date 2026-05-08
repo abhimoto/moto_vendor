@@ -103,3 +103,10 @@ export interface DeleteRequest {
   Remark: string;
   rating: string;
 }
+
+export interface EditRequest {
+  vehicleid: string;
+  vendorid: string;
+  vehicleWeight: string;
+  registrationNo: string;
+}

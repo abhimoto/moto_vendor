@@ -1,12 +1,14 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useState } from 'react';
-import { IconButton } from 'react-native-paper';
 import { Rating } from 'react-native-ratings';
 import LocalInput from '@components/Inputs/LocalInput';
 import { useRoute } from '@react-navigation/native';
 import { wp, hp, moderateScale } from '@utils/responsive';
 import { colors } from '@utils/colors';
 import AppHeader from '@components/custumcomponents/AppHeader';
+import { useDeletedriverMutation } from '@app/redux/mutation/authApi';
+import { useSelector } from 'react-redux';
+import { RootState } from '@app/redux';
 
 interface FormValues {
   drivername: string;
@@ -21,43 +23,66 @@ interface Props {
 }
 
 export default function DriverDiscontinue({ navigation }: Props) {
+   const vendorid = useSelector(
+    (state: RootState) => state.auth.user?.id,
+  );
   const route = useRoute();
 
   const { item } = route.params as any;
+
   const [values, setValues] = useState<FormValues>({
-    drivername: item?.name || '',
-    mobileno: item?.phone || '',
-    licenseno: item?.license || '',
+    drivername: item?.full_name || '',
+    mobileno: item?.contact_no || '',
+    licenseno: item?.driving_license_no || '',
     reason: '',
     rating: 0,
   });
 
-  const handleChange = (field: keyof FormValues, value: string | number) => {
+  const [deletedriver, { isLoading }] = useDeletedriverMutation();
+
+  const handleChange = (
+    field: keyof FormValues,
+    value: string | number,
+  ) => {
     setValues(prev => ({
       ...prev,
       [field]: value,
     }));
   };
 
-  const handleSubmit = () => {
-    console.log(values);
+  const handleSubmit = async () => {
+    try {
+      const payload = {
+        driver_id: item?.driver_id,
+        vendorid: vendorid,
+        remark: values.reason,
+        RatingValue : values.rating,
+      };
+
+      const response = await deletedriver(payload).unwrap();
+
+      if(response.status ==='00')
+        Alert.alert(response.message)
+  
+       navigation.goBack();
+  
+    } catch (error) {
+      Alert.alert(error);
+    }
   };
 
+ 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <AppHeader title="DriverDiscontinue" />
 
-      {/* Content */}
       <View style={styles.content}>
-        {/* Driver Name */}
         <LocalInput
           label="Driver Name"
           value={values.drivername}
           onChangeText={text => handleChange('drivername', text)}
         />
 
-        {/* Mobile */}
         <LocalInput
           label="Mobile Number"
           value={values.mobileno}
@@ -65,14 +90,12 @@ export default function DriverDiscontinue({ navigation }: Props) {
           keyboardType="phone-pad"
         />
 
-        {/* License */}
         <LocalInput
           label="License No"
           value={values.licenseno}
           onChangeText={text => handleChange('licenseno', text)}
         />
 
-        {/* Reason */}
         <LocalInput
           label="Reason"
           value={values.reason}
@@ -82,7 +105,6 @@ export default function DriverDiscontinue({ navigation }: Props) {
           style={styles.reasonInput}
         />
 
-        {/* Rating */}
         <Text style={styles.label}>Driver Rating</Text>
 
         <View style={styles.ratingCard}>
@@ -91,16 +113,24 @@ export default function DriverDiscontinue({ navigation }: Props) {
             ratingCount={5}
             imageSize={34}
             startingValue={values.rating}
-            onFinishRating={(rating: number) => handleChange('rating', rating)}
+            onFinishRating={(rating: number) =>
+              handleChange('rating', rating)
+            }
           />
 
-          <Text style={styles.ratingText}>{values.rating} / 5</Text>
+          <Text style={styles.ratingText}>
+            {values.rating} / 5
+          </Text>
         </View>
       </View>
 
-      {/* Submit */}
-      <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-        <Text style={styles.submitButtonText}>Submit</Text>
+      <TouchableOpacity
+        style={styles.submitButton}
+        onPress={handleSubmit}
+        disabled={isLoading}>
+        <Text style={styles.submitButtonText}>
+          {isLoading ? 'Submitting...' : 'Submit'}
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -110,25 +140,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: hp(5),
-    paddingHorizontal: wp(4),
-  },
-
-  backBtn: {
-    backgroundColor: '#EAEAEA',
-    borderRadius: moderateScale(10),
-  },
-
-  title: {
-    fontSize: moderateScale(18),
-    fontWeight: '600',
-    marginLeft: wp(3),
-    color: '#0D47A1',
   },
 
   content: {
@@ -164,35 +175,35 @@ const styles = StyleSheet.create({
     color: '#444',
   },
 
-submitButton: {
-  justifyContent: 'center',
-  alignItems: 'center',
-  alignSelf: 'center',
+  submitButton: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    alignSelf: 'center',
 
-  width: 213,
-  height: 56,
+    width: 213,
+    height: 56,
 
-  marginHorizontal: wp(5),
-  marginTop: hp(3),
+    marginHorizontal: wp(5),
+    marginTop: hp(3),
 
-  backgroundColor: colors.primary,
+    backgroundColor: colors.primary,
 
-  borderRadius: moderateScale(10),
+    borderRadius: moderateScale(10),
 
-  elevation: 3,
-},
+    elevation: 3,
+  },
 
-submitButtonText: {
-  color: '#fff',
+  submitButtonText: {
+    color: '#fff',
 
-  fontWeight: '700',
+    fontWeight: '700',
 
-  fontSize: moderateScale(18),
+    fontSize: moderateScale(18),
 
-  lineHeight: moderateScale(22),
+    lineHeight: moderateScale(22),
 
-  textAlign: 'center',
+    textAlign: 'center',
 
-  includeFontPadding: false,
-},
+    includeFontPadding: false,
+  },
 });

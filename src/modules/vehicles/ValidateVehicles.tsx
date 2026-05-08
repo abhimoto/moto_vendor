@@ -35,18 +35,24 @@ type RouteParams = {
     number: string;
     status: string;
   };
+  from?: 'temporary_dashboard' | 'dashboard';
 };
+
 export default function ValidateVehicles() {
   const vendorid = useSelector((state: RootState) => state.auth.user?.id);
-  console.log(vendorid)
+
   const dispatch = useAppDispatch();
   const route = useRoute();
   const navigation = useNavigation();
-  const { item } = route.params as RouteParams;
+  const { item, from } = route.params as RouteParams;
   const [validated, setValidated] = useState(false);
   const [vehicleverify] = useVehicleverifyMutation();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+  const headerTitle = from === 'dashboard'
+    ? 'Add / Verified'
+    : 'Validate Vehicles'
 
   const [values, setValues] = useState<VehicleForm>({
     vehicleid: item?.fullData?.vehicleId || '',
@@ -109,6 +115,7 @@ export default function ValidateVehicles() {
       left_img: values.vehiclePhotos.left_img,
     }
   };
+
   const getVehicleTypeByWeight = (weight: any) => {
     const w = Number(weight);
 
@@ -143,7 +150,6 @@ export default function ValidateVehicles() {
           },
         };
 
-        // ✅ AUTO SELECT VEHICLE TYPE IN UI
         if (key === 'VehicleWeight') {
           const type = getVehicleTypeByWeight(value);
           updated.VehicleTypesDetails.vehicleType = type;
@@ -163,27 +169,57 @@ export default function ValidateVehicles() {
         },
       }));
     };
+  const click = {
+
+  }
 
   const handleSubmit = async () => {
+
     try {
+      const images = [
+        values.vehiclePhotos.front_img,
+        values.vehiclePhotos.back_img,
+        values.vehiclePhotos.right_img,
+        values.vehiclePhotos.left_img,
+      ];
+      const uploadedImages = images.filter(
+        img => img && img.trim() !== '',
+      );
+      if (uploadedImages.length < 2) {
+        Alert.alert(
+          'Validation',
+          'Please upload at least 2 vehicle images',
+        );
+
+        return;
+      }
       setLoading(true);
       setStatus('idle');
-
-      console.log('Submitting Vehicle Data:', payload);
-
+      console.log(payload)
       const resp = await vehicleverify(payload);
-
-      console.log('Vehicle Verify Response:', resp);
 
       if (resp?.data?.status === '00') {
         setStatus('success');
 
         dispatch(setVehicleVerified(true));
-
         Alert.alert(
           'Success',
           'Vehicle verified successfully',
-          [{ text: 'OK', onPress: () => navigation.navigate(HOME_ROUTES.TEMP_DASHBOARD as never) }],
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                if (from === 'temporary_dashboard') {
+                  navigation.navigate(HOME_ROUTES.TEMP_DASHBOARD as never);
+                } else if (from === 'dashboard') {
+                  navigation.getParent()?.reset({
+                    index: 0,
+                    routes: [{ name: 'Dashboard' }],
+                  });
+                }
+              },
+            }
+          ],
         );
 
       } else {
@@ -212,7 +248,8 @@ export default function ValidateVehicles() {
 
   return (
     <View style={[commonstyles.flex1, styles.validateconatiner]}>
-      <AppHeader title="Validate Vehicles" />
+      <AppHeader title={headerTitle} />
+
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={commonstyles.center}>
@@ -247,16 +284,14 @@ export default function ValidateVehicles() {
               </View>
 
               <View style={styles.fieldBox}>
-                <CustomDropdown
-                  data={vehicleSegments}
+                <LocalInput
+                  label="Segment"
                   value={values.VehicleTypesDetails.vehicleType}
-                  placeholder="Segment"
-                  onSelect={item =>
-                    handleVehicleTypeChange('vehicleType')(item.value)
-                  }
-                  disabled={!!values.VehicleTypesDetails.VehicleWeight}
+                  onChangeText={handleVehicleTypeChange('vehicleType')}
+                  editable={!values.VehicleTypesDetails.VehicleWeight}
                 />
-             
+          
+
               </View>
             </View>
 
@@ -268,6 +303,9 @@ export default function ValidateVehicles() {
                   value={values.VehicleTypesDetails.length}
                   onChangeText={handleVehicleTypeChange('length')}
                   keyboardType="number-pad"
+                  labelStyle={{
+                    fontSize: moderateScale(8.5),
+                  }}
                 />
               </View>
 
@@ -277,6 +315,9 @@ export default function ValidateVehicles() {
                   value={values.VehicleTypesDetails.width}
                   onChangeText={handleVehicleTypeChange('width')}
                   keyboardType="number-pad"
+                  labelStyle={{
+                    fontSize: moderateScale(8.5),
+                  }}
                 />
               </View>
 
@@ -286,6 +327,9 @@ export default function ValidateVehicles() {
                   value={values.VehicleTypesDetails.height}
                   onChangeText={handleVehicleTypeChange('height')}
                   keyboardType="number-pad"
+                  labelStyle={{
+                    fontSize: moderateScale(8.5),
+                  }}
                 />
               </View>
             </View>

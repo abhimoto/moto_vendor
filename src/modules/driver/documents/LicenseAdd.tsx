@@ -188,14 +188,14 @@ export default function LicenseAdd() {
           label="Enter License No"
           value={values.licenseNo}
           onChangeText={text => handleChange('licenseNo', text)}
-          editable={false}
+          // editable={false}
         />
 
         <CustomDatePicker
           label="Enter DOB"
           value={values.dob} // ✅ Date object
           onChange={date => handleChange('dob', date)}
-          editable={false}
+          // editable={false}
         />
         {/* <LocalInput
           label="Date of birth"
@@ -213,7 +213,7 @@ export default function LicenseAdd() {
           }
           style={styles.button}
           onPress={handleVerify}
-          disabled={isLoading || isVerified}
+          // disabled={isLoading || isVerified}
         />
       </View>
 
@@ -250,7 +250,7 @@ export default function LicenseAdd() {
       <CustomButton
         title={isDriverVerificationLoading ? 'Submitting...' : 'Submit'}
         onPress={handleSubmit}
-        disabled={isDriverVerificationLoading}
+        // disabled={isDriverVerificationLoading}
         style={styles.submit}
       />
     </View>

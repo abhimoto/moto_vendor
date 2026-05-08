@@ -8,10 +8,7 @@ const Stack = createNativeStackNavigator();
 
 export default function RootNavigator() {
   const { isAuthenticated, user } = useAppSelector(state => state.auth);
-  // const isAuthenticated = true;
 
-  console.log(isAuthenticated);
-  console.log(user);
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>

@@ -15,6 +15,8 @@ import {
   Platform,
   ActivityIndicator,
 } from 'react-native';
+import Icon from 'react-native-vector-icons/Ionicons';
+
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -99,8 +101,8 @@ const SearchableDropdown = forwardRef<SearchableDropdownRef, SearchableDropdownP
   const filteredData = searchText.trim() === ''
     ? data
     : data.filter(item =>
-        item.label.toLowerCase().includes(searchText.toLowerCase())
-      );
+      item.label.toLowerCase().includes(searchText.toLowerCase())
+    );
 
   const handleSelect = (item: DropdownItem) => {
     setSelectedItem(item);
@@ -113,7 +115,7 @@ const SearchableDropdown = forwardRef<SearchableDropdownRef, SearchableDropdownP
 
   const handleOpen = () => {
     if (disabled || loading) return;
-    
+
     // Measure input position
     if (inputRef.current) {
       inputRef.current.measure((x, y, width, height, pageX, pageY) => {
@@ -121,7 +123,7 @@ const SearchableDropdown = forwardRef<SearchableDropdownRef, SearchableDropdownP
       });
     }
     setVisible(true);
-    
+
     // Focus search input after modal opens
     setTimeout(() => {
       searchInputRef.current?.focus();
@@ -157,7 +159,6 @@ const SearchableDropdown = forwardRef<SearchableDropdownRef, SearchableDropdownP
       </TouchableOpacity>
     );
   };
-
   const dropdownTop = inputPosition.y + inputPosition.height;
 
   return (
@@ -182,9 +183,9 @@ const SearchableDropdown = forwardRef<SearchableDropdownRef, SearchableDropdownP
                 pointerEvents="none"
               />
               {loading && (
-                <ActivityIndicator 
-                  size="small" 
-                  color="#999" 
+                <ActivityIndicator
+                  size="small"
+                  color="#999"
                   style={styles.loaderIcon}
                 />
               )}
@@ -193,7 +194,6 @@ const SearchableDropdown = forwardRef<SearchableDropdownRef, SearchableDropdownP
         </TouchableOpacity>
         {error && <Text style={styles.errorText}>{error}</Text>}
       </View>
-
       <Modal
         visible={visible}
         transparent
@@ -214,15 +214,18 @@ const SearchableDropdown = forwardRef<SearchableDropdownRef, SearchableDropdownP
                 ]}
               >
                 <View style={styles.searchContainer}>
-                  <TextInput
-                    ref={searchInputRef}
-                    style={styles.searchInput}
-                    placeholder={searchPlaceholder}
-                    placeholderTextColor="#999"
-                    value={searchText}
-                    onChangeText={setSearchText}
-                    clearButtonMode="while-editing"
-                  />
+                  <View style={styles.searchInputWrapper}>
+                    <Icon name="search" size={18} color="#999" style={styles.searchIcon} />
+                    <TextInput
+                      ref={searchInputRef}
+                      style={styles.searchInput}
+                      placeholder={searchPlaceholder}
+                      placeholderTextColor="#999"
+                      value={searchText}
+                      onChangeText={setSearchText}
+                      clearButtonMode="while-editing"
+                    />
+                  </View>
                 </View>
                 {loading ? (
                   <View style={styles.loadingContainer}>
@@ -362,6 +365,21 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#999',
   },
+  searchInputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    backgroundColor: '#fff',
+  },
+
+  searchIcon: {
+    marginRight: 8,
+  },
+
+
 });
 
 export default SearchableDropdown;

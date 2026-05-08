@@ -4,9 +4,10 @@ import {
   View,
   TouchableOpacity,
   ActivityIndicator,
+    RefreshControl,
 } from 'react-native';
 
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 
 import commonstyles from '@utils/commonstyles';
 import AppHeader from '@components/custumcomponents/AppHeader';
@@ -27,37 +28,18 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useGetunAssignedDriversQuery } from '@app/redux/query/queryApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '@app/redux';
+import { useFocusEffect } from '@react-navigation/native';
 
 /* ---------------- DUMMY DATA ---------------- */
 
-const dummyDrivers = [
-  {
-    driver_id: 'DRV001',
-    full_name: 'Yuvraj Singh',
-    contact_no: '8262226338',
-    license_no: 'UP5520120009289',
-    Status: 'Inactive',
-  },
-  {
-    driver_id: 'DRV002',
-    full_name: 'Rahul Sharma',
-    contact_no: '9876543210',
-    license_no: 'MH1222333444',
-    Status: 'Inactive',
-  },
-  {
-    driver_id: 'DRV003',
-    full_name: 'Virat Sharma',
-    contact_no: '9988776655',
-    license_no: 'DL7788990000',
-    Status: 'Inactive',
-  },
-];
+
 
 export default function DriverDiscontinueList({
   navigation,
 }: any) {
   const [search, setSearch] = useState('');
+  const [refreshing, setRefreshing] =
+  useState(false);
 
   const vendorid = useSelector(
     (state: RootState) => state.auth.user?.id,
@@ -69,6 +51,7 @@ export default function DriverDiscontinueList({
     data: unassignedDrivers,
     isLoading,
     error,
+    refetch
   } = useGetunAssignedDriversQuery(
     { vendorid },
     {
@@ -76,22 +59,32 @@ export default function DriverDiscontinueList({
     },
   );
 
-
+console.log(unassignedDrivers)
 
   /* ---------------- MERGE API + DUMMY DATA ---------------- */
 
-  const allDrivers = useMemo(() => {
-    const apiDrivers =
-      unassignedDrivers?.data || [];
+ const allDrivers = useMemo(() => {
+  return unassignedDrivers?.data || [];
+}, [unassignedDrivers]);
 
-    // If API has data → show API data
-    // Else → show dummy data
+  useFocusEffect(
+  useCallback(() => {
+    if (vendorid) {
+      refetch();
+    }
+  }, [vendorid]),
+);
+const onRefresh = useCallback(async () => {
+  try {
+    setRefreshing(true);
 
-    return apiDrivers.length > 0
-      ? apiDrivers
-      : dummyDrivers;
-  }, [unassignedDrivers]);
-
+    await refetch();
+  } catch (e) {
+    console.log('Refresh Error:', e);
+  } finally {
+    setRefreshing(false);
+  }
+}, [refetch]);
   /* ---------------- FILTER DATA ---------------- */
 
   const filteredData = useMemo(() => {
@@ -183,7 +176,7 @@ export default function DriverDiscontinueList({
           <View style={styles.bottomRow}>
             <Text style={styles.expiry}>
               License :{' '}
-              {item?.license_no || 'N/A'}
+              {item?.driving_license_no || 'N/A'}
             </Text>
 
             {/* STATUS */}
@@ -254,21 +247,27 @@ export default function DriverDiscontinueList({
 
         {/* LIST */}
 
-        <CustomFlatList
-          data={filteredData}
-          renderItem={renderItem}
-          keyExtractor={(
-            item: any,
-            index: number,
-          ) =>
-            item?.driver_id?.toString() ||
-            index.toString()
-          }
-          emptyMessage="No drivers found 🚚"
-          contentContainerStyle={{
-            paddingBottom: hp(3),
-          }}
-        />
+   <CustomFlatList
+  data={filteredData}
+  renderItem={renderItem}
+  keyExtractor={(
+    item: any,
+    index: number,
+  ) =>
+    item?.driver_id?.toString() ||
+    index.toString()
+  }
+  emptyMessage="No drivers found 🚚"
+  contentContainerStyle={{
+    paddingBottom: hp(3),
+  }}
+  refreshControl={
+    <RefreshControl
+      refreshing={refreshing}
+      onRefresh={onRefresh}
+    />
+  }
+/>
       </View>
     </View>
   );

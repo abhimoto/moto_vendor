@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   Animated,
+  Text,
 } from 'react-native';
 import spacing from '@utils/spacing';
 import { moderateScale } from '@utils/responsive';
@@ -45,6 +46,11 @@ export default function CustomModal({ visible, onClose, children }: Props) {
               { transform: [{ scale: scaleAnim }] },
             ]}
           >
+            {/* 🔥 Close Button */}
+            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+              <Text style={styles.closeText}>✕</Text>
+            </TouchableOpacity>
+
             {children}
           </Animated.View>
         </TouchableOpacity>
@@ -75,5 +81,17 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 5 },
     elevation: 5,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    zIndex: 20,
+  },
+
+  closeText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#333',
   },
 });

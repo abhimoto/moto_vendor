@@ -53,12 +53,7 @@ export default function VendorForm({ onNext }: Props) {
   return (
     <View>
       {/* Company Type Dropdown */}
-      <CustomDropdown
-        placeholder="Organization Type"
-        data={companyTypes}
-        value={values.companyType}
-        onSelect={item => setFieldValue('companyType', item.value)}
-      />
+ 
 
       {/* Form Inputs */}
       <CustomInput
@@ -66,7 +61,12 @@ export default function VendorForm({ onNext }: Props) {
         label="Vendor Name"
       // placeholder="Enter Company Name"
       />
-
+     <CustomDropdown
+        placeholder="Organization Type"
+        data={companyTypes}
+        value={values.companyType}
+        onSelect={item => setFieldValue('companyType', item.value)}
+      />
       <CustomInput
         name="ownerName"
         label="Authorizes Person Name"

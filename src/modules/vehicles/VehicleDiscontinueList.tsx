@@ -10,7 +10,7 @@ import { Alert, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native';
 import { Rating } from 'react-native-ratings';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import { useDeleteassignvehicleMutation } from '@app/redux/mutation/authApi';
+import { useDeleteassignvehicleMutation, useDeletevehicleMutation } from '@app/redux/mutation/authApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '@app/redux';
 
@@ -25,7 +25,7 @@ export default function VehicleDiscontinueList() {
   const route = useRoute<any>();
   const vehicle = route.params?.vehicle;
   const [deleteVehicle, { isLoading }] =
-    useDeleteassignvehicleMutation();
+    useDeletevehicleMutation();
   return (
     <View style={commonstyles.container}>
       <AppHeader title="Discontinue Vehicle" />
@@ -40,10 +40,10 @@ export default function VehicleDiscontinueList() {
           try {
             const payload = {
               vendorid: vendorid || '',
-              vehicleid: values.vehcleno || '',
-              driverName: values.drivername || '',
-              Remark: values.reason || '',
-              rating: values.rating || 0,
+              vehicleid: vehicle?.vehicleid || '',
+              // driverName: values.drivername || '',
+              remark: values.reason || '',
+              RatingValue : values.rating || 0,
             };
 
             const response = await deleteVehicle(payload).unwrap();

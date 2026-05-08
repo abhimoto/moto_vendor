@@ -24,7 +24,7 @@ const dashboardCards = [
       <Ionicons
         name="reload-circle-outline"
         size={moderateScale(26)}
-        color="#0F4DB8"
+        color="#385380"
       />
     ),
     route: 'Tracking',
@@ -35,7 +35,7 @@ const dashboardCards = [
       <Ionicons
         name="document-text-outline"
         size={moderateScale(26)}
-        color="#0F4DB8"
+        color="#385380"
       />
     ),
     route: 'Billing',
@@ -46,7 +46,7 @@ const dashboardCards = [
       <MaterialCommunityIcons
         name="truck-outline"
         size={moderateScale(26)}
-        color="#0F4DB8"
+        color="#385380"
       />
     ),
     route: 'Vehicle',
@@ -57,7 +57,7 @@ const dashboardCards = [
       <Ionicons
         name="person-outline"
         size={moderateScale(26)}
-        color="#0F4DB8"
+        color="#385380"
       />
     ),
     route: HOME_ROUTES.DRIVER_ONBOARDSCREEN,
@@ -144,7 +144,7 @@ export default function Dashboard() {
                     color:
                       activeCard === item.title
                         ? colors.primary // ✅ active color
-                        : colors.text, // ✅ default color (grey)
+                        : colors.primary, // ✅ default color (grey)
                   })}
                 </View>
 
@@ -155,7 +155,7 @@ export default function Dashboard() {
                       color:
                         activeCard === item.title
                           ? colors.primary // ✅ active color
-                          : colors.text, // ✅ default color
+                          : colors.primary, // ✅ default color
                     },
                   ]}
                 >
@@ -200,7 +200,7 @@ const handleCardPress = (item: any, navigation: any, setSheetConfig: any) => {
       visible: true,
       title: 'Vehicle',
       actions: [
-        { label: 'Add', value: 'add' },
+        { label: 'Add / Verified', value: 'add' },
         { label: 'Assign', value: 'assign' },
         { label: 'Maintainence', value: 'details' },
         { label: 'Information', value: 'vehicleinfo' },
@@ -230,7 +230,9 @@ const handleSheetAction = (
 
   if (sheetConfig.title === 'Vehicle') {
     if (value === 'assign') navigation.navigate(HOME_ROUTES.ASSIGNVEHICLE);
-    if (value === 'add') navigation.navigate(HOME_ROUTES.VEHICLE_SCREEN);
+    if (value === 'add') navigation.navigate(HOME_ROUTES.VEHICLE_SCREEN, {
+    from: 'dashboard',
+  },);
     if (value === 'Discontinuevehicle')
       navigation.navigate(HOME_ROUTES.DISCONTINUEVEHICLE);
     if (value === 'Expiry') navigation.navigate(HOME_ROUTES.VEHICLEEXPIRY);

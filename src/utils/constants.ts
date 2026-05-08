@@ -19,6 +19,7 @@ export const languages: Language[] = [
 ];
 
 export const companyTypes = [
+  { label: 'Self', value: 'self' },
   { label: 'Private Limited', value: 'pvt' },
   { label: 'Partnership', value: 'partnership' },
   { label: 'Proprietorship', value: 'prop' },
@@ -43,17 +44,6 @@ export const vehicles = [
 ];
 
 export const truckBodyTypes = [
-  // { label: 'Flatbed', value: 'flatbed' },
-  // { label: 'Box Truck', value: 'box_truck' },
-  // { label: 'Refrigerated (Reefer)', value: 'reefer' },
-  // { label: 'Tanker', value: 'tanker' },
-  // { label: 'Tipper / Dump Truck', value: 'tipper' },
-  // { label: 'Container Truck', value: 'container_truck' },
-  // { label: 'Car Carrier', value: 'car_carrier' },
-  // { label: 'Curtain Side', value: 'curtain_side' },
-  // { label: 'Low Bed Trailer', value: 'low_bed_trailer' },
-  
-  { label: 'High Bed', value: 'high_bed' },
   { label: 'Open Body', value: 'open_body' },
   { label: 'Closed Body', value: 'closed_body' },
 ];

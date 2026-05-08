@@ -26,7 +26,7 @@ export default function CustomTabBar({ state, navigation }: BottomTabBarProps) {
                 <View style={styles.centerButton}>
                   <MaterialIcons
                     name="inventory"
-                    size={26}
+                    size={22}
                     color="#ffffff"
                     style={{ transform: [{ rotate: '-45deg' }] }}
                   />
@@ -98,8 +98,8 @@ const styles = StyleSheet.create({
 
   centerButton: {
     backgroundColor: colors.primary,
-    width: 70,
-    height: 70,
+    width: 60,
+    height: 60,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',

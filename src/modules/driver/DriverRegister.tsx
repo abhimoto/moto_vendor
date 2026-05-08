@@ -11,15 +11,7 @@ type Props = {
 };
 
 export default function DriverRegister({ values, setFieldValue }: Props) {
-  const [licenseImages, setLicenseImages] = useState({
-    front: '',
-    back: '',
-  });
 
-  const renderImage = (base64: string) => {
-    if (!base64) return null;
-    return { uri: `data:image/jpeg;base64,${base64}` };
-  };
 
   return (
     <View style={styles.container}>
@@ -37,47 +29,62 @@ export default function DriverRegister({ values, setFieldValue }: Props) {
       />
 
       {/* License Upload Row */}
-      <View style={styles.row}>
-        {/* Front */}
+   {/* License Upload Row */}
+<View style={styles.row}>
+  {/* Front */}
+  <View style={styles.card}>
+    <Text style={styles.label}>
+      License Front
+    </Text>
 
-        <View style={styles.card}>
-          <Text style={styles.label}>License Front</Text>
+    {values?.licensefront ? (
+      <Image
+        source={{
+          uri: values.licensefront,
+        }}
+        style={styles.image}
+        resizeMode="cover"
+      />
+    ) : null}
 
-          {licenseImages.front ? (
-            <Image
-              source={renderImage(licenseImages.front)}
-              style={styles.image}
-            
-            />
-          ) : (
-            <CustomImagePicker
-              label="License Front"
-              onImageSelected={base64 =>
-                setLicenseImages(prev => ({ ...prev, front: base64 }))
-              }
-            />
-          )}
-        </View>
+    {/* <CustomImagePicker
+      label="License Front"
+      onImageSelected={base64 =>
+        setFieldValue(
+          'licensefront',
+          base64,
+        )
+      }
+    /> */}
+  </View>
 
-        {/* Back */}
-        <View style={styles.card}>
-          <Text style={styles.label}>License Back</Text>
+  {/* Back */}
+  <View style={styles.card}>
+    <Text style={styles.label}>
+      License Back
+    </Text>
 
-          {licenseImages.back ? (
-            <Image
-              source={renderImage(licenseImages.back)}
-              style={styles.image}
-            />
-          ) : (
-            <CustomImagePicker
-              label="License Back"
-              onImageSelected={base64 =>
-                setLicenseImages(prev => ({ ...prev, back: base64 }))
-              }
-            />
-          )}
-        </View>
-      </View>
+    {values?.licenseback ? (
+      <Image
+        source={{
+          uri: values.licenseback,
+        }}
+        style={styles.image}
+        resizeMode="cover"
+      />
+    ) : null}
+
+    {/* <CustomImagePicker
+      label="License Back"
+      onImageSelected={base64 =>
+        setFieldValue(
+          'licenseback',
+          base64,
+        )
+      }
+    /> */}
+  </View>
+</View>
 
       {/* Other Fields */}
 

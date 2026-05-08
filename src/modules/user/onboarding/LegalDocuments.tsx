@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -107,18 +108,7 @@ export default function LegalDocuments({ onPrev }: Props) {
 
       const resp = await gstverify({
         gstin_number: gst,
-      }).unwrap();
-
-      // if (resp.status === '00') {
-      //   setGstStatus('success');
-
-      //   setFieldValue('legaldocuments.companyName', resp.data?.tradeNam || '');
-      //   setGstname(resp.data?.tradeNam || '');
-      //   setFieldValue(
-      //     'legaldocuments.address',
-      //     resp.data?.pradr?.addr?.bnm || '',
-      //   );
-      // } 
+      }).unwrap(); 
       if (resp.status === '00') {
         setGstStatus('success');
 
@@ -226,18 +216,30 @@ export default function LegalDocuments({ onPrev }: Props) {
       setPanError('');
     }
   }, [values.legaldocuments.pannumber]);
+  // const addNewVehicle = () => {
+  //   const newVehicle = {
+  //     registrationNumber: '',
+  //     capacity: '',
+  //   };
+
+  //   setFieldValue('legaldocuments.vehicles', [
+  //     ...values.legaldocuments.vehicles,
+  //     newVehicle,
+  //   ]);
+  // };
   const addNewVehicle = () => {
-    const newVehicle = {
-      registrationNumber: '',
-      capacity: '',
-    };
+    const lastVehicle = values.legaldocuments.vehicles.at(-1);
+
+    if (!lastVehicle?.registrationNumber || !lastVehicle?.capacity) {
+      Alert.alert('Please fill vehicle details first');
+      return;
+    }
 
     setFieldValue('legaldocuments.vehicles', [
       ...values.legaldocuments.vehicles,
-      newVehicle,
+      { registrationNumber: '', capacity: '' },
     ]);
   };
-
   const removeVehicle = (index: number) => {
     const updated = values.legaldocuments.vehicles.filter(
       (_, i) => i !== index,
@@ -266,11 +268,16 @@ export default function LegalDocuments({ onPrev }: Props) {
                 editable={!checked}
                 status={gstStatus}
                 customError={gstError}
-                style={
+                placeholder='Type GST Number'
+                style={[
+                  {
+                    textTransform: 'uppercase',
+                  },
                   gstStatus === 'success'
-                    ? colors.verify
-                    : undefined
-                }
+                    ? { borderColor: colors.verify }
+                    : undefined,
+                ]}
+
                 onChangeText={(text: string) => {
                   const formatted = text
                     .toUpperCase()
@@ -348,6 +355,7 @@ export default function LegalDocuments({ onPrev }: Props) {
                 label=""
                 name="legaldocuments.pannumber"
                 autoCapitalize="characters"
+                placeholder='Type PAN Number'
                 maxLength={10}
                 editable={(!values.legaldocuments.gstnumber || checked) && !isLocked}
                 status={panStatus}
@@ -408,9 +416,9 @@ export default function LegalDocuments({ onPrev }: Props) {
               borderWidth: 1,
               backgroundColor: '#E9EAED',
               height: 56,
-              width: 396,
               borderRadius: 12,
-              overflow: 'hidden', // ✅ IMPORTANT
+              overflow: 'hidden',
+              alignSelf: 'stretch', // ✅ important
             }}
           >
             <Text
@@ -443,6 +451,7 @@ export default function LegalDocuments({ onPrev }: Props) {
                   ? 'Validating...'
                   : 'Validate'
             }
+            textStyle={styles.validatetext}
             disabled={isVerified}
           />
 
@@ -466,36 +475,33 @@ export default function LegalDocuments({ onPrev }: Props) {
             return (
               <View key={index} style={styles.rowContainer}>
 
-                <View style={commonstyles.flex1}>
+                <View style={{ flex: 1 }}>
                   <CustomInput
                     name={`legaldocuments.vehicles[${index}].registrationNumber`}
-                    placeholder="eg MH02JM2623"
-                    style={styles.input}
+                    placeholder="eg MH02J123"
                   />
                 </View>
 
-                <View style={commonstyles.flex1}>
+                <View style={{ flex: 1 }}>
                   <CustomInput
                     name={`legaldocuments.vehicles[${index}].capacity`}
-                    placeholder="20,000.000 KG"
+                    placeholder="2000KG"
                     keyboardType="numeric"
-                    style={styles.input}
                   />
                 </View>
 
                 {/* Add / Remove Button */}
-                {isLast ? (
-                  <TouchableOpacity style={styles.addBtn} onPress={addNewVehicle}>
-                    <Text style={styles.plus}>+</Text>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    style={styles.removeBtn}
-                    onPress={() => removeVehicle(index)}
-                  >
-                    <MaterialIcons name="remove" size={20} color="#fff" />
-                  </TouchableOpacity>
-                )}
+                <View style={styles.iconWrapper}>
+                  {isLast ? (
+                    <TouchableOpacity onPress={addNewVehicle}>
+                      <MaterialIcons name="add" size={20} color={colors.primary} />
+                    </TouchableOpacity>
+                  ) : (
+                    <TouchableOpacity onPress={() => removeVehicle(index)}>
+                      <MaterialIcons name="delete" size={20} color="red" />
+                    </TouchableOpacity>
+                  )}
+                </View>
               </View>
             );
           })}
@@ -537,6 +543,8 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
     backgroundColor: '#FFFFFF',
+    width: 166,
+    height: 56,
     borderWidth: 1,
     borderColor: colors.primary,
   },
@@ -549,6 +557,8 @@ const styles = StyleSheet.create({
   submitBtn: {
     flex: 1,
     marginLeft: 10,
+    width: 166,
+    height: 56,
     backgroundColor: colors.primary,
 
   },
@@ -559,8 +569,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'center', // ✅ center button horizontally
-    height: 54,
-    width: 268,
+    height: 56,
+    width: 213,
     backgroundColor: colors.primary,
     marginVertical: 16,
     borderRadius: 10,
@@ -611,13 +621,13 @@ const styles = StyleSheet.create({
 
   inputBox: {
     flex: 7,
-  },  
+  },
 
   labelText: {
     fontSize: 14,
     fontWeight: '500',
     color: colors.text,
-    marginBottom:12
+    marginBottom: 12
   },
 
   checkboxRow: {
@@ -652,7 +662,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 10,
-    gap: 10,
+    gap: 10
   },
 
   input: {
@@ -687,5 +697,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     textAlign: 'center',
+  },
+  iconWrapper: {
+    width: 40,
+    height: 56, // match input height
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  validatetext: {
+    fontSize: 24
   }
 });

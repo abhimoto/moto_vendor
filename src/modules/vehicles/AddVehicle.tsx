@@ -10,6 +10,8 @@ import AppHeader from '@components/custumcomponents/AppHeader';
 import SearchInput from '@components/custumcomponents/SearchInput';
 import commonstyles from '@utils/commonstyles';
 import CustomFlatList from '@components/custumcomponents/CustomFlatList';
+import { Image } from 'react-native';
+import CustomModal from '@components/modal/CustomModal';
 
 import {
   wp,
@@ -21,11 +23,11 @@ import {
 import spacing from '@utils/spacing';
 import { colors } from '@utils/colors';
 
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { HOME_ROUTES } from '@navigation/routes';
-
+import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useGetvehicleMutation } from '@app/redux/query/queryApi';
-
+import EditVehicles from './EditVehicles';
 import { useSelector } from 'react-redux';
 import { RootState } from '@app/redux';
 
@@ -37,13 +39,16 @@ export default function AddVehicle() {
   const vendorid = useSelector(
     (state: RootState) => state.auth.user?.id,
   );
-
+  const route = useRoute<any>();
+  const from = route?.params?.from;
+  console.log(from)
   const navigation = useNavigation<any>();
-
+  const [skippedVehicles, setSkippedVehicles] = useState<string[]>([]);
   const [search, setsearch] = useState('');
-
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
   /* ---------------- API ---------------- */
-
+  const editIcon = require('@assets/icons/edit.png');
   const [getVehicle, { data: validationData, isLoading, isError }] =
     useGetvehicleMutation();
 
@@ -79,6 +84,9 @@ export default function AddVehicle() {
       }),
     );
   }, [validationData]);
+  const handleSkip = (id: string) => {
+    setSkippedVehicles(prev => [...prev, id]);
+  };
 
   /* ---------------- SEARCH FILTER ---------------- */
 
@@ -114,11 +122,28 @@ export default function AddVehicle() {
           loading={isLoading}
           keyExtractor={(item) => item?.id.toString()}
           renderItem={({ item }: any) => {
-            const verified =
-              item.status === 'verified';
+
+            const isSkipped = skippedVehicles.includes(item.id);
+            const verified = item.status === 'verified';
 
             return (
               <View style={styles.card}>
+                {!verified && (
+                  <TouchableOpacity
+                    style={styles.editIcon}
+                    onPress={() => {
+                      setSelectedVehicle(item);
+                      setModalVisible(true);
+                    }}
+                  >
+                    {/* <Image
+                      source={editIcon}
+                      style={{ width: 18, height: 18 }}
+                      resizeMode="contain"
+                    /> */}
+                    <MaterialIcons name="edit" size={18} color="#3E5B93" />
+                  </TouchableOpacity>
+                )}
                 {/* LEFT SECTION */}
                 <View style={styles.leftContainer}>
                   <Text style={styles.vehicleNumber}>
@@ -168,7 +193,8 @@ export default function AddVehicle() {
                         navigation.navigate(
                           HOME_ROUTES.VALIDATE_VEHICLES,
                           {
-                            item: item,
+                            item,
+                            from,
                           },
                         );
                       }}
@@ -178,21 +204,22 @@ export default function AddVehicle() {
                       </Text>
                     </TouchableOpacity>
 
-                    {/* SKIP BUTTON */}
-                    <TouchableOpacity
-                      activeOpacity={0.8}
-                      style={styles.skipButton}
-                      onPress={() => {
-                        console.log(
-                          'Skip clicked',
-                          item,
-                        );
-                      }}
-                    >
-                      <Text style={styles.skipText}>
-                        Skip
-                      </Text>
-                    </TouchableOpacity>
+                    {/* SHOW SKIP ONLY FOR TEMP DASHBOARD */}
+                    {from === 'temporary_dashboard' && (
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        style={[
+                          styles.skipButton,
+                          isSkipped && { backgroundColor: '#A7A7A7' } // grey after skip
+                        ]}
+                        disabled={isSkipped}
+                        onPress={() => handleSkip(item.id)}
+                      >
+                        <Text style={styles.skipText}>
+                          {isSkipped ? 'Skipped' : 'Skip'}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 )}
               </View>
@@ -200,6 +227,18 @@ export default function AddVehicle() {
           }}
         />
       </View>
+      <CustomModal
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+      >
+        <EditVehicles
+          vehicle={selectedVehicle}
+          onClose={() => setModalVisible(false)}
+          onSuccess={() => {
+            getVehicle({ vendorid });
+          }}
+        />
+      </CustomModal>
     </>
   );
 }
@@ -218,7 +257,6 @@ const styles = StyleSheet.create({
   },
 
   /* ---------------- CARD ---------------- */
-
   card: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -233,6 +271,8 @@ const styles = StyleSheet.create({
 
     borderWidth: 1,
     borderColor: '#DCDCDC',
+
+    position: 'relative', // ✅ IMPORTANT
   },
 
   leftContainer: {
@@ -254,30 +294,30 @@ const styles = StyleSheet.create({
 
   /* ---------------- VERIFIED ---------------- */
 
-verifiedContainer: {
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
-},
+  verifiedContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
-checkCircle: {
-  width: wp(8),
-  height: wp(8),
-  borderRadius: wp(4),
+  checkCircle: {
+    width: wp(8),
+    height: wp(8),
+    borderRadius: wp(4),
 
-  borderWidth: 2,
-  borderColor: '#46B955',
+    borderWidth: 2,
+    borderColor: '#46B955',
 
-  alignItems: 'center',
-  justifyContent: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
 
-  backgroundColor: '#fff',
+    backgroundColor: '#fff',
 
-  marginRight: -wp(1.5),
+    marginRight: -wp(1.5),
 
-  zIndex: 10,
-  elevation: 5,
-},
+    zIndex: 10,
+    elevation: 5,
+  },
 
   checkText: {
     color: '#46B955',
@@ -285,21 +325,21 @@ checkCircle: {
     fontWeight: '700',
   },
 
-verifiedButton: {
-  backgroundColor: '#46B955',
+  verifiedButton: {
+    backgroundColor: '#46B955',
 
-  paddingLeft: wp(6),
-  paddingRight: wp(4),
+    paddingLeft: wp(6),
+    paddingRight: wp(4),
 
-  paddingVertical: hp(0.9),
+    paddingVertical: hp(0.9),
 
-  borderRadius: 4,
+    borderRadius: 4,
 
-  minWidth: wp(28),
+    minWidth: wp(28),
 
-  alignItems: 'center',
-  justifyContent: 'center',
-},
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 
   /* ---------------- PENDING ---------------- */
 
@@ -344,5 +384,11 @@ verifiedButton: {
     color: '#fff',
     fontSize: normalizeFont(12),
     fontWeight: '700',
+  },
+  editIcon: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    zIndex: 10,
   },
 });

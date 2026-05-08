@@ -117,8 +117,13 @@ export default function Bankdetails() {
             value={values.ifsc_code}
             onChangeText={handleChange('ifsc_code')}
           />
+             <LocalInput
+            label="Bank Name & Branch"
+            value={values.bank_name}
+            onChangeText={handleChange('bank_name')}
+          />
           {/* Account Holder */}
-          <CustomDropdown
+          {/* <CustomDropdown
             data={bankOptions}
             placeholder="Select Bank Options"
             value={values.bank_name}
@@ -126,7 +131,7 @@ export default function Bankdetails() {
               handleChange('bank_name')(item.value);
               handleChange('ifsc_code')(item.ifsc);
             }}
-          />
+          /> */}
 
           {/* Account Number */}
           <LocalInput
@@ -303,5 +308,9 @@ const styles = StyleSheet.create({
   saveBtn: {
     marginTop: spacing.xl,
     color: colors.primary,
+    justifyContent:'center',
+    alignSelf:'center',
+    height:56,
+    width:213
   },
 });

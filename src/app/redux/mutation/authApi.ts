@@ -1,4 +1,4 @@
-import { LoginRequest, LoginResponse } from '../types';
+import { EditRequest, LoginRequest, LoginResponse } from '../types';
 import { api } from './../../../config/api';
 
 export const authApi = api.injectEndpoints({
@@ -10,7 +10,6 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-
     verifyOtp: builder.mutation<any, any>({
       query: body => ({
         url: 'validateOTP',
@@ -18,7 +17,6 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-
     onboarding: builder.mutation<any, any>({
       query: body => ({
         url: 'VendorOnboarding',
@@ -26,7 +24,6 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-
     getPincode: builder.mutation<any, { pincode: string }>({
       query: body => ({
         url: 'pincode',
@@ -34,7 +31,6 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-
     bankdetails: builder.mutation<any, any>({
       query: body => ({
         url: 'vendor_Bank_kyc',
@@ -42,7 +38,6 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-
     gstverify: builder.mutation<any, any>({
       query: body => ({
         url: 'GST',
@@ -50,7 +45,6 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-
     vehicleverify: builder.mutation<any, any>({
       query: body => ({
         url: 'Insert_Vehicle',
@@ -58,7 +52,13 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-
+    vehicleedit: builder.mutation<any, EditRequest>({
+      query: body => ({
+        url: 'update_vehicle',
+        method: 'POST',
+        body,
+      }),
+    }),
     Licenseverify: builder.mutation<any, any>({
       query: body => ({
         url: 'DrivingLicense',
@@ -80,7 +80,7 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-    deleteassignvehicle: builder.mutation<any, {DriverID: string,VendorID: string,VehicleID: string}>({
+    deleteassignvehicle: builder.mutation<any, { DriverID: string, VendorID: string, VehicleID: string }>({
       query: body => ({
         url: 'delete_Driver_Vehicle_Assign',
         method: 'POST',
@@ -94,14 +94,21 @@ export const authApi = api.injectEndpoints({
         body,
       }),
     }),
-    deletevehicle:builder.mutation<any,{vehicleid:string,vendorid:string,Remark:string,}>({
-      query:body => ({
-        url:'delete_vehicle',
-        method:'POST',
+    deletevehicle: builder.mutation<any, { vehicleid: string, vendorid: string, Remark: string, }>({
+      query: body => ({
+        url: 'delete_vehicle',
+        method: 'POST',
+        body,
+      })
+    }),
+    deletedriver: builder.mutation<any, { driverid: string, vendorid: string }>({
+      query: body => ({
+        url: 'delete_driver',
+        method: 'POST',
         body,
       })
     })
-  }), 
+  }),
 });
 
 export const {
@@ -117,5 +124,7 @@ export const {
   useDivervehicleassignMutation,
   useDeleteassignvehicleMutation,
   useUpdateassignvehicleMutation,
-  useDeletevehicleMutation
+  useDeletevehicleMutation,
+  useDeletedriverMutation,
+  useVehicleeditMutation
 } = authApi;

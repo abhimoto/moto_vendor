@@ -243,6 +243,7 @@ const styles = StyleSheet.create({
 
   placeholder: {
     color: '#aaa',
+    fontWeight:'600'
   },
 
   textDisabled: {

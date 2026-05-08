@@ -28,7 +28,7 @@ export default function VehicleDetailsCard() {
   }
 
   const details = vehicle?.fullData?.vehicleDetails;
-
+  const dhalasize = `${details?.length} x ${details?.width} x ${details?.height}`;
   if (!details) {
     return (
       <View style={styles.center}>
@@ -53,8 +53,12 @@ export default function VehicleDetailsCard() {
 
             {/* Owner */}
             <View style={styles.row}>
-              <Text style={styles.label}>Owner :</Text>
-              <Text style={styles.value}>{details.owner_name}</Text>
+              <Text style={styles.label}>Loading Capacity ( Wt ) :</Text>
+              <Text style={styles.value}>{details?.vehicle_weight}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Segment :</Text>
+              <Text style={styles.value}>{details?.vehiclecategory}</Text>
             </View>
 
             {/* Body Type */}
@@ -65,65 +69,37 @@ export default function VehicleDetailsCard() {
 
             {/* Manufacturer */}
             <View style={styles.row}>
-              <Text style={styles.label}>Manufacturer :</Text>
-              <Text style={styles.value}>{details.vehicle_manufacturer}</Text>
+              <Text style={styles.label}>Dhala Size :</Text>
+              <Text style={styles.value}>{dhalasize}</Text>
             </View>
 
-            {/* Model */}
-            <View style={styles.row}>
-              <Text style={styles.label}>Model :</Text>
-              <Text style={styles.value}>{details.maker_model}</Text>
-            </View>
+            {/* Vehicle Images */}
+            <Text style={styles.imageTitle}>Vehicle Images</Text>
 
-            {/* Fuel */}
-            <View style={styles.row}>
-              <Text style={styles.label}>Fuel :</Text>
-              <Text style={styles.value}>{details.fuel_type}</Text>
-            </View>
+            {vehicle?.fullData?.vehiclePhotos?.length > 0 ? (
+              <View style={styles.imageColumn}>
+                {vehicle.fullData.vehiclePhotos.map(
+                  (item: any, index: number) => (
+                    <View key={index} style={styles.imageWrapper}>
+                      <Text style={styles.imageLabel}>
+                        {item.photo_type
+                          ?.replace('_', ' ')
+                          ?.toUpperCase()}
+                      </Text>
 
-            {/* Weight */}
-            <View style={styles.row}>
-              <Text style={styles.label}>Gross Weight :</Text>
-              <Text style={styles.value}>
-                {details.vehicle_gross_weight} kg
+                      <Image
+                        source={{ uri: item.photo_url }}
+                        style={styles.image}
+                      />
+                    </View>
+                  ),
+                )}
+              </View>
+            ) : (
+              <Text style={styles.noImage}>
+                No vehicle images available
               </Text>
-            </View>
-
-            {/* RC Status */}
-            <View style={styles.row}>
-              <Text style={styles.label}>RC Status :</Text>
-              <Text style={styles.value}>{details.rc_status}</Text>
-            </View>
-
-            {/* Registration Date */}
-            <View style={styles.row}>
-              <Text style={styles.label}>Reg Date :</Text>
-              <Text style={styles.value}>
-                {details.registration_date?.split('T')[0]}
-              </Text>
-            </View>
-
-            {/* Insurance */}
-            <View style={styles.row}>
-              <Text style={styles.label}>Insurance Upto :</Text>
-              <Text style={styles.value}>
-                {details.insurance_upto?.split('T')[0]}
-              </Text>
-            </View>
-
-            {/* Permit */}
-            <View style={styles.row}>
-              <Text style={styles.label}>Permit :</Text>
-              <Text style={styles.value}>{details.permit_type}</Text>
-            </View>
-
-            {/* Address */}
-            <View style={styles.row}>
-              <Text style={styles.label}>Address :</Text>
-              <Text style={styles.value}>
-                {details.present_address}
-              </Text>
-            </View>
+            )}
           </CustomCard>
         )}
       />
@@ -176,22 +152,36 @@ const styles = StyleSheet.create({
     color: '#333',
   },
 
+
+
   imageTitle: {
-    marginTop: spacing.md,
-    marginBottom: spacing.sm,
+    marginTop: spacing.lg,
+    marginBottom: spacing.md,
     color: colors.primary,
     fontWeight: '600',
-    fontSize: normalizeFont(14),
+    fontSize: normalizeFont(15),
   },
 
   imageColumn: {
     width: '100%',
-    gap: spacing.sm,
+  },
+
+  imageWrapper: {
+    marginBottom: spacing.md,
+    alignItems: 'center',
+  },
+
+  imageLabel: {
+    marginBottom: spacing.xs,
+    fontSize: normalizeFont(13),
+    fontWeight: '500',
+    color: '#555',
+    alignSelf: 'flex-start',
   },
 
   image: {
-    width: '100%',
-    height: 180,
+    width:'100%',
+    height: 200,
     borderRadius: spacing.sm,
     resizeMode: 'cover',
     backgroundColor: '#eee',

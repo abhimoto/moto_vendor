@@ -24,5 +24,6 @@ export const HOME_ROUTES = {
   DISCONTINUEVEHICLE: 'DiscontinueVehicles',
   VEHICLEDISCONTINUELIST: 'VehicleDiscontinueList',
   VEHICLEEXPIRY: 'VehicleExpiry',
+  EDITVEHICLES:'EditVehicles',
   TRACKING: 'Tracking',
 } as const;

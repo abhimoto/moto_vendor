@@ -85,11 +85,18 @@ export default function TemporaryDashboard() {
         : 'Complete onboarding first'}
     </Text>
 
-    <CustomButton
-      title="Add"
-      onPress={() => navigation.navigate(HOME_ROUTES.VEHICLE_SCREEN)}
-      disabled={!vendor_onboarded}
-    />
+  <CustomButton
+  title="Add"
+  onPress={() =>
+    navigation.navigate(
+      HOME_ROUTES.VEHICLE_SCREEN,
+      {
+        from: 'temporary_dashboard',
+      },
+    )
+  }
+  disabled={!vendor_onboarded}
+/>
   </CustomCard>
 
   {/* KYC CARD */}
@@ -102,7 +109,7 @@ export default function TemporaryDashboard() {
     </Text>
 
     <CustomButton
-      title="Start"
+      title="Unlock"
       onPress={() => navigation.navigate(HOME_ROUTES.ADDBANK_DETAILS)}
       disabled={!vehicle_verified}
     />
