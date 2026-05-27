@@ -107,7 +107,21 @@ export const authApi = api.injectEndpoints({
         method: 'POST',
         body,
       })
-    })
+    }),
+    updatevendordetails: builder.mutation<any, any>({
+      query: body => ({
+        url: 'update_Vendor_Details',
+        method: 'POST',
+        body,
+      })
+    }),
+    updatevendorkyc: builder.mutation<any, any>({
+      query: body => ({
+        url: 'update_vendor_kyc',
+        method: 'POST',
+        body,
+      })
+    }),
   }),
 });
 
@@ -126,5 +140,7 @@ export const {
   useUpdateassignvehicleMutation,
   useDeletevehicleMutation,
   useDeletedriverMutation,
-  useVehicleeditMutation
+  useVehicleeditMutation,
+  useUpdatevendordetailsMutation,
+  useUpdatevendorkycMutation
 } = authApi;

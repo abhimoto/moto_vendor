@@ -105,6 +105,20 @@ export const queryApi = api.injectEndpoints({
         method: 'POST',
         body
       })
+    }),
+     getvendordetails: builder.query<any, { vendorid: string }>({
+      query: (body) => ({
+        url: 'get_Vendor_Details ',
+        method: 'POST',
+        body
+      })
+    }),
+     getvendorkyc: builder.query<any, { vendorid: string }>({
+      query: (body) => ({
+        url: 'get_vendor_kyc  ',
+        method: 'POST',
+        body
+      })
     })
 
     //=====query for verification=====
@@ -125,6 +139,8 @@ export const {
   useGetVehicleAssignedQuery,
   useGetexpiryAlertsQuery,
   useGetunAssignedQuery,
-  useGetunAssignedDriversQuery
+  useGetunAssignedDriversQuery,
+  useGetvendordetailsQuery,
+  useGetvendorkycQuery
 
 } = queryApi;

@@ -1,4 +1,3 @@
-// OptimizedTable.tsx
 import React, { useCallback } from 'react';
 import { View, FlatList, ScrollView, StyleSheet } from 'react-native';
 import TableRow from './TableRow';
@@ -20,7 +19,7 @@ export default function Custumtable<T>({
     ({ item }: { item: T }) => <TableRow item={item} columns={columns} />,
     [columns],
   );
-
+  
   return (
     <View style={[commonstyles.flex1]}>
       {/* Horizontal Scroll (for many columns) */}
